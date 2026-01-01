@@ -1,0 +1,250 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context="com.apparpaltd.abhishek.birthdayanniversaryreminder.settings"
+    android:paddingTop="16dp"
+    android:paddingBottom="16dp"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:background="#FFFFFF"
+    android:id="@+id/settingmain">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentLeft="true"
+        android:layout_alignParentStart="true"
+        android:id="@+id/Layout1">
+
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:id="@+id/Layout2"
+            android:background="#E0FFFF"
+            android:layout_below="@+id/Layout1" >
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:text="AlarmTone"
+                android:layout_marginLeft="5dp"
+                android:layout_marginTop="1dp"
+                android:layout_marginBottom="1dp"
+                android:textColor="@color/LightSeaGreen"
+                android:id="@+id/textAlarmHead" />
+        </LinearLayout>
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="vertical"
+            android:id="@+id/radioGroup1" >
+
+            <RadioButton
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Default"
+                android:id="@+id/radioBtmDefault"
+                android:layout_weight="1"
+                android:checked="false" />
+
+            <RadioButton
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Custom"
+                android:layout_marginTop="5dp"
+                android:id="@+id/radioBtmCustom"
+                android:layout_weight="1"
+                android:checked="false" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:id="@+id/Layout3"
+            android:layout_marginLeft="15dp">
+
+            <EditText
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/textChoose"
+                android:layout_marginTop="4dp"
+                android:hint="Choose One"
+                android:textStyle="italic"
+                android:layout_weight="1"
+                android:focusable="false"
+                android:layout_alignParentLeft="true"
+                android:layout_alignParentStart="true"
+                android:editable="false"
+                android:enabled="true" />
+
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Choose"
+                android:textAllCaps="false"
+                android:textStyle="italic"
+                android:id="@+id/btmChoose"
+                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:id="@+id/Layout5"
+        android:background="#E0FFFF"
+        android:layout_marginTop="10dp"
+        android:layout_below="@+id/Layout1" >
+        <Switch
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="Automatically backup data to SD Card"
+            android:textSize="14sp"
+            android:id="@+id/switchSyncAutomatically"
+            android:layout_below="@+id/Layout1"
+            android:layout_marginRight="7dp"
+            android:layout_marginTop="3dp"
+            android:layout_marginLeft="7dp"
+            android:layout_marginBottom="3dp"
+            android:layout_alignParentLeft="true"
+            android:layout_alignParentStart="true"
+            />
+    </LinearLayout>
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:id="@+id/Layout51"
+        android:background="#E0FFFF"
+        android:layout_marginTop="15dp"
+        android:layout_below="@+id/Layout5" >
+        <Switch
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="Cancel all alarms"
+            android:textSize="14sp"
+            android:id="@+id/switchCancelAllAlarm"
+            android:layout_marginRight="7dp"
+            android:layout_marginTop="3dp"
+            android:layout_marginLeft="7dp"
+            android:layout_marginBottom="3dp"
+            android:layout_alignParentLeft="true"
+            android:layout_alignParentStart="true"
+            />
+    </LinearLayout>
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:id="@+id/Layout52"
+        android:background="#E0FFFF"
+        android:layout_marginTop="15dp"
+        android:layout_below="@+id/Layout51" >
+        <Switch
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="Mute all alarms"
+            android:textSize="14sp"
+            android:id="@+id/switchMuteAllAlarm"
+            android:layout_marginRight="7dp"
+            android:layout_marginTop="3dp"
+            android:layout_marginLeft="7dp"
+            android:layout_marginBottom="3dp"
+            android:layout_alignParentLeft="true"
+            android:layout_alignParentStart="true"
+            />
+    </LinearLayout>
+
+    <!--<LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:id="@+id/Layout6"
+        android:visibility="visible"
+        android:background="#E0FFFF"
+        android:layout_marginTop="10dp"
+        android:layout_below="@+id/Layout52" >
+        <Switch
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:text="Automatically delete old custom events"
+            android:textSize="14sp"
+            android:id="@+id/switchAutomaticallyDeleteCusEvents"
+            android:layout_marginRight="7dp"
+            android:layout_marginTop="3dp"
+            android:layout_marginLeft="7dp"
+            android:layout_marginBottom="3dp"
+            android:layout_alignParentLeft="true"
+            android:layout_alignParentStart="true"
+            />
+    </LinearLayout>
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:id="@+id/noOfDaysLayout"
+        android:visibility="visible"
+        android:layout_marginTop="5dp"
+        android:layout_below="@+id/Layout6" >
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/Layout8"
+            android:layout_gravity="bottom"
+            android:layout_marginRight="10dp"
+            android:layout_marginBottom="5dp"
+            android:background="#E0FFFF"
+            android:layout_weight="1">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:text="No of days old data to delete"
+                android:layout_marginRight="7dp"
+                android:layout_marginTop="7dp"
+                android:layout_marginLeft="7dp"
+                android:layout_marginBottom="7dp"
+                android:textColor="#000000"
+                android:id="@+id/text" />
+        </LinearLayout>
+        <EditText
+            android:layout_width="60dp"
+            android:layout_marginRight="5dp"
+            android:layout_height="wrap_content"
+            android:id="@+id/textNoOfDays"
+            android:inputType="number"
+            android:gravity="center"
+            android:textStyle="italic"
+            android:editable="true"
+            android:enabled="true" />
+    </LinearLayout>-->
+
+    <Button
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:text="Save"
+        android:layout_marginLeft="90dp"
+        android:layout_marginRight="90dp"
+        android:id="@+id/btmSave"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true" />
+</RelativeLayout>

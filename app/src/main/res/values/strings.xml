@@ -1,0 +1,159 @@
+<resources>
+    <string name="app_name">Birthday And Anniversary Reminder </string>
+
+    <string name="hello_world">Hello world!</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_search">Search</string>
+    <string name="drawer_open">drawer open</string>
+    <string name="drawer_close">drawer close</string>
+
+    <!--Add New item fragment start-->
+    <string name="Birthday">Birthday</string>
+    <string name="Anniversary">Anniversary</string>
+    <string name="Custom">Custom</string>
+    <string name="DontKnowYear">Don\'t Know Year</string>
+    <string name="Date">Date</string>
+    <string name="SetAlarm">Set Alarm</string>
+    <string name="Time">Time</string>
+    <string name="Contactno">Contact no(Optional)</string>
+    <string name="SendSMSAutomatically">Send SMS Automatically</string>
+    <string name="SMSText">SMS Text(Optional)</string>
+    <string name="ADD">ADD</string>
+    <string name="Custom_event_cannot_be_blank">Custom event cannot be blank</string>
+    <string name="Name_cannot_be_blank">Name cannot be blank</string>
+    <string name="Birth_date_cannot_be_blank">Birth date cannot be blank</string>
+    <string name="Alarm_Date_cannot_be_blank">Alarm Date cannot be blank</string>
+    <string name="Alarm_Time_cannot_be_blank">Alarm Time cannot be blank</string>
+    <string name="Contact_no_cannot_be_blank">Contact no cannot be blank</string>
+    <string name="SMS_data_cannot_be_blank">SMS data cannot be blank</string>
+    <string name="Event_Added">Event Added</string>
+    <string name="Event_not_added">Event not added</string>
+    <string name="Permission_denied">Permission denied</string>
+    <!--Add New item fragment end-->
+
+    <string-array name="menu_array">
+        <item>Home</item>
+        <item>Online Service Features</item>
+        <item>About Us</item>
+        <item>Share</item>
+        <item>Backup/Restore</item>
+        <item>Settings</item>
+        <item>Help/FAQ</item>
+        <item>Rate Us</item>
+        <item>Remove Adds</item>
+    </string-array>
+
+    <string-array name="popup_menu">
+        <item>Call</item>
+        <item>SMS</item>
+        <item>WhatsApp</item>
+    </string-array>
+
+    <string-array name="menu_icon_array">
+        <item>@drawable/home</item>
+        <item>@drawable/features</item>
+        <item>@drawable/aboutus</item>
+        <item>@drawable/share</item>
+        <item>@drawable/synchronize</item>
+        <item>@drawable/settings</item>
+        <item>@drawable/help</item>
+        <item>@drawable/rateus</item>
+        <item>@drawable/addremoval</item>
+    </string-array>
+
+    <string-array name="popup_icon_array">
+        <item>@drawable/call</item>
+        <item>@drawable/sms</item>
+        <item>@drawable/whatsapp</item>
+    </string-array>
+    <string name="title_activity_auto_sms">AutoSMS</string>
+    <string name="title_activity_alarm_alert_view">Alarm</string>
+
+    <string name="alarmNotWorkingText">Some devices have Power Saving Mode that could block app background processes or disable application
+        from running on startup.\nTo make alarm work correctly, Perform a few simple steps below.\n\n1. Make Sure that notifications are
+        enabled for Birthday Reminder app(Setting>Apps>Birthday Reminder)\n\n2. If you have installed task managers, task killers or RAM
+        optimizers (e.g Battery Saver, Clean Master), which could block app background process, add Birthday Reminder to their whitelist.
+        \n\n3. Turn off your power saving mode or add Birthday Reminder to the whitelist(Setting > Battery > Battery optimization).\n<b>Only
+        for devices running Android 6.0(Marshmallow) or higher.</b></string>
+    <string name="howToSelectDateText">Click below button to view detailed steps of selecting a date with year.</string>
+    <string name="noAbleToImportFromSDCardText">Some devices not supporting to read data stored on SD card. Click below button to
+        view detailed steps of importing data stored on SD card via Google drive.</string>
+    <string name="howAutoBackUpWorkText">The app automatically backup events into BR.txt file every week. You can find the file in
+        BirthdayReminder folder.</string>
+    <string name="howAutoSMSWorkText">The app send SMS automatically on the midnight of event date for those events having "Send SMS Automatically"
+        checked.</string>
+    <string name="stillHaveSomeIssueText">If there is still some issue, Please contact me at <b>arpa149@gmail.com</b></string>
+
+<!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- For Testing -->
+    <!--<string name="banner_home_footer">ca-app-pub-3940256099942544/6300978111</string>-->
+
+    <!-- For Production or live -->
+    <string name="banner_home_footer">ca-app-pub-6638824679860636/5168166901</string>
+
+
+    <string name="interstitial_full_screen">ca-app-pub-0664570763252260/1769900428</string>
+    <!-- Channel detail for notification -->
+    <string name="channel_name">Birthday Reminder</string>
+    <string name="channel_id">Birthday Reminder</string>
+    <string name="channel_description">Birthday Reminder By AppArpa Ltd</string>
+
+    <!-- Birthday messages -->
+    <string name="Birthday_1">I hope your special day will bring you lots of happiness, love and fun. You deserve them a lot. Enjoy!\n</string>
+    <string name="Birthday_2">Have a wonderful birthday. I wish your every day to be filled with lots of love, laughter, happiness and
+        the warmth of sunshine.\n</string>
+    <string name="Birthday_3">May your coming year surprise you with the happiness of smiles, the feeling of love and so on. I hope you
+        will find plenty of sweet memories to cherish forever. Happy birthday.\n</string>
+    <string name="Birthday_4">May this birthday be filled with lots of happy hours and also your life with many happy birthdays, that
+        are yet to come. Happy birthday.\n</string>
+    <string name="Birthday_5">You are very special and that’s why you need to float with lots of smiles on your lovely face. Happy birthday.\n</string>
+    <string name="Birthday_6">Special day, special person and special celebration. May all your dreams and desires come true in this coming year. Happy birthday.\n</string>
+    <string name="Birthday_7">You are my true friend. You were always with me, you supported me, you boosted me up when I was down.
+        Thanks for being such a friend of mine. Happy birthday.\n</string>
+    <string name="Birthday_8">Wishing my friend a very happy birthday and you don’t need to speak it out loud that I’m your best friend too. Love you dear.\n</string>
+    <string name="Birthday_9">The years we shared while growing up are like treasures to me. I can remember our every moment of laughter. Happy Birthday, my dear friend.\n</string>
+    <string name="Birthday_10">I always wished to be a great friend like you. But there is no way to be a better friend than you in the world. Happy birthday.\n</string>
+    <string name="Birthday_11">Soon you’re going to start a new year of your life and I hope this coming year will bring every success you deserve. Happy birthday.\n</string>
+    <string name="Birthday_12"></string>
+
+    <!-- Anniversary Reminder -->
+    <string name="Anniversary_1">Wishing you all the happiness and love in the world and congratulations on your anniversary.\n</string>
+    <string name="Anniversary_2">Congratulations for another wonderful year of falling in love with each other. Happy Anniversary!\n</string>
+    <string name="Anniversary_3">It feels like as the years go by, each one gets a little bit better. I love being married to you
+        and I wish you the happiest of anniversaries.\n</string>
+    <string name="Anniversary_4">Mom and Dad:  You make this whole marriage thing look easy. May you continue to grow in your
+        love for each other. Love from all of your children.\n</string>
+    <string name="Anniversary_5">Wishing you more years of love and happiness to my favorite Sister and Brother-in-law. Have a wonderful anniversary!\n</string>
+    <string name="Anniversary_6">Cheers to the happiest of anniversaries to the happiest couple I know! Bravo!\n</string>
+    <string name="Anniversary_7">Wishing you a long and wonderful life together on this grand occasion. Kudos!\n</string>
+    <string name="Anniversary_8">Love begins in a moment, grows over time, and lasts for eternity. Happy Anniversary Wishes!\n</string>
+    <string name="Anniversary_9">Congratulations on twenty-five years of living and loving, of family and friends, of hopes
+        and dreams, of moments and memories. Well done!\n</string>
+    <string name="Anniversary_10">With love to a special couple whose happiness together warms the hearts of everyone around
+        them. Congratulations.\n</string>
+    <string name="Anniversary_11">By all means marry; if you get a good wife, you’ll be happy. If you get a bad one, you’ll become a philosopher.\n</string>
+    <string name="Anniversary_12"></string>
+    <string name="title_activity_sign_up">Sign Up</string>
+
+
+    <!--SignUp activity string -->
+    <string name="name">Name</string>
+    <string name="email">Email</string>
+    <string name="contactNo">Contact No</string>
+    <string name="pwd">Password</string>
+    <string name="confirmPwd">Confirm Password</string>
+    <string name="btnRegister">Sign UP</string>
+    <string name="title_activity_register">Register</string>
+    <string name="register_title">Register</string>
+    <string name="login_title">Login</string>
+    <string name="title_activity_login">Login</string>
+
+    <string name="title_activity_in">InAppBilling</string>
+    <string name="title_activity_in_app_billing">InAppBilling</string>
+    <string name="title_activity_forget_password">Reset Password</string>
+    <string name="title_activity_profile">Profile</string>
+
+
+</resources>

@@ -1,0 +1,117 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingLeft="@dimen/activity_vertical_margin"
+    android:paddingRight="@dimen/activity_vertical_margin"
+    android:paddingTop="@dimen/activity_vertical_margin"
+    android:paddingBottom="@dimen/activity_vertical_margin"
+    android:layout_gravity="center"
+    tools:context="com.apparpaltd.abhishek.birthdayreminder.Pop_up">
+
+    <RelativeLayout android:orientation="vertical"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="15dp"
+        android:padding="2dp"
+        android:background="@drawable/popup_bg">
+        <TextView android:text="Welcome to Birthday Reminder."
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="30dp"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="20dp"
+            android:id="@+id/textView" />
+
+        <LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/textView"
+            android:layout_marginTop="30dp"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
+            android:id="@+id/layoutImportAndAdd"
+            android:orientation="horizontal"
+            >
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_weight="1">
+                <ImageButton
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/addpopup"
+                    android:id="@+id/imgBtmAddPopUp"
+                    android:layout_gravity="center" />
+                <Button
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="Add"
+                    android:textAllCaps="false"
+                    android:textSize="20dp"
+                    android:layout_below="@+id/imgBtmAddPopUp"
+                    android:background="@android:color/transparent"
+                    android:id="@+id/btmAddPopUp"
+                    />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_weight="1"
+                >
+                <ImageButton
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/importpopup"
+                    android:id="@+id/imgBtmImportPopUp"
+                    android:layout_gravity="center" />
+                <Button
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Import"
+                    android:textAllCaps="false"
+                    android:layout_gravity="center"
+                    android:textSize="20dp"
+                    android:layout_below="@+id/imgBtmImportPopUp"
+                    android:background="@android:color/transparent"
+                    android:id="@+id/btmImportPopUp"
+                    android:layout_marginBottom="30dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <Button
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Close"
+            android:textAllCaps="false"
+            android:textSize="20dp"
+            android:background="@android:color/transparent"
+            android:id="@+id/btmClosePopUp"
+            android:layout_marginBottom="30dp"
+            android:layout_below="@+id/layoutImportAndAdd"
+            android:layout_centerHorizontal="true"
+            android:visibility="gone"
+            android:layout_marginTop="30dp" />
+    </RelativeLayout>
+    <Button
+        android:layout_alignParentRight="true"
+        android:text="X"
+        android:textColor="#008B8B"
+        android:background="@drawable/round_button_background"
+        android:gravity="center_vertical|center_horizontal"
+        android:layout_margin="8dp"
+        android:layout_height="25dp"
+        android:id="@+id/btnCancel"
+        android:layout_width="25dp"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        />
+
+</RelativeLayout>
