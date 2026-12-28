@@ -10,10 +10,10 @@
     tools:context="com.apparpaltd.abhishek.birthdayanniversaryreminder.UpcomingEventsFragment"
     android:id="@+id/earthFragment">
 
-    <android.support.v7.widget.RecyclerView
+    <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/cardList"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:minHeight="300dp"
         android:layout_alignParentLeft="true"
         android:layout_alignParentStart="true" />

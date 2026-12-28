@@ -8,7 +8,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.LinearGradient;
 import android.os.Build;
-import android.support.v7.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -20,9 +20,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
 import com.loopj.android.http.AsyncHttpClient;
 import com.loopj.android.http.JsonHttpResponseHandler;
 
@@ -84,7 +86,7 @@ public class Profile extends AppCompatActivity {
                 System.out.println("Inside onAdLoaded");
             }
             @Override
-            public void onAdFailedToLoad(int error) {
+            public void onAdFailedToLoad(@NonNull LoadAdError adError) {
                 mAdView.setVisibility(View.GONE);
                 System.out.println("Inside onAdFailedToLoad");
             }

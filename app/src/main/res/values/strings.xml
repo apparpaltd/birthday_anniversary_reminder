@@ -33,7 +33,7 @@
 
     <string-array name="menu_array">
         <item>Home</item>
-        <item>Online Service Features</item>
+        <!-- <item>Online Service Features</item> -->
         <item>About Us</item>
         <item>Share</item>
         <item>Backup/Restore</item>
@@ -51,7 +51,7 @@
 
     <string-array name="menu_icon_array">
         <item>@drawable/home</item>
-        <item>@drawable/features</item>
+        <!-- <item>@drawable/features</item> -->
         <item>@drawable/aboutus</item>
         <item>@drawable/share</item>
         <item>@drawable/synchronize</item>
@@ -76,13 +76,11 @@
         \n\n3. Turn off your power saving mode or add Birthday Reminder to the whitelist(Setting > Battery > Battery optimization).\n<b>Only
         for devices running Android 6.0(Marshmallow) or higher.</b></string>
     <string name="howToSelectDateText">Click below button to view detailed steps of selecting a date with year.</string>
-    <string name="noAbleToImportFromSDCardText">Some devices not supporting to read data stored on SD card. Click below button to
-        view detailed steps of importing data stored on SD card via Google drive.</string>
-    <string name="howAutoBackUpWorkText">The app automatically backup events into BR.txt file every week. You can find the file in
-        BirthdayReminder folder.</string>
+    <string name="noAbleToImportFromSDCardText">If you are having trouble selecting or importing backup files from your device storage, ensure you are selecting a valid BAR.txt export file created by the app.</string>
+    <string name="howAutoBackUpWorkText">You can export your events anytime using the \'Save to device\' or \'Share Backup\' options in the Import/Export menu.</string>
     <string name="howAutoSMSWorkText">The app send SMS automatically on the midnight of event date for those events having "Send SMS Automatically"
         checked.</string>
-    <string name="stillHaveSomeIssueText">If there is still some issue, Please contact me at <b>arpa149@gmail.com</b></string>
+    <string name="stillHaveSomeIssueText">If there is still some issue, Please contact me at <b>apparpaltd@gmail.com</b></string>
 
 <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>

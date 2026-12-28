@@ -157,6 +157,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/layoutImportFromServer"
+                android:visibility="gone"
                 android:layout_marginTop="7dp"
                 android:background="#E0FFFF">
 
@@ -221,6 +222,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/layoutExportToServer"
+                android:visibility="gone"
                 android:layout_marginTop="7dp"
                 android:background="#E0FFFF">
 
@@ -291,152 +293,6 @@
                 android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/Layout5"
-                android:layout_marginTop="7dp"
-                android:background="#E0FFFF">
-
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-
-                    android:id="@+id/Layout6"
-                    android:background="@color/LightSeaGreen"
-
-                    android:layout_marginTop="10dp">
-
-                    <TextView
-                        android:layout_width="fill_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:text="Import from Google Drive"
-                        android:textColor="#FFFFFF"
-                        android:id="@+id/textAlarmHead1"
-                        android:gravity="center" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-
-                    android:id="@+id/Layout7"
-
-                    android:layout_marginTop="3dp">
-
-                    <TextView
-                        android:layout_width="fill_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:text="Choose this option in order to import events previously backuped to Google Drive."
-                        android:layout_marginLeft="15dp"
-                        android:layout_marginRight="15dp"
-                        android:textColor="#000000"
-                        android:id="@+id/textdisc1"
-                        android:gravity="center"/>
-                </LinearLayout>
-
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-
-                    android:id="@+id/Layout8"
-                    android:layout_marginLeft="15dp"
-                    android:layout_marginRight="15dp"
-                    android:layout_marginBottom="7dp">
-
-                    <Button
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Import from Google Drive"
-                        android:textAllCaps="false"
-                        android:id="@+id/btmImportFromGoogleDrive"
-                        android:backgroundTint="#AFEEEE"
-
-                         />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:id="@+id/Layout9"
-                android:layout_marginTop="7dp"
-                android:background="#E0FFFF">
-
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-
-                    android:id="@+id/Layout10"
-                    android:background="@color/LightSeaGreen"
-
-                    android:layout_marginTop="10dp">
-
-                    <TextView
-                        android:layout_width="fill_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:text="Save to Google Drive"
-                        android:textColor="#FFFFFF"
-                        android:id="@+id/textAlarmHead2"
-                        android:gravity="center" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-
-                    android:id="@+id/Layout11"
-
-                    android:layout_marginTop="3dp">
-
-                    <TextView
-                        android:layout_width="fill_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:text="Choose this option in order to export all entries from this app to Google Drive."
-                        android:layout_marginLeft="15dp"
-                        android:layout_marginRight="15dp"
-                        android:textColor="#000000"
-                        android:id="@+id/textdisc2"
-                        android:gravity="center"/>
-                </LinearLayout>
-
-
-                <LinearLayout
-                    android:orientation="horizontal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-
-                    android:id="@+id/Layout12"
-                    android:layout_marginLeft="15dp"
-                    android:layout_marginRight="15dp"
-                    android:layout_marginBottom="7dp">
-
-                    <Button
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Save to Google Drive"
-                        android:textAllCaps="false"
-                        android:id="@+id/btmExportToGoogleDrive"
-
-                        android:backgroundTint="#AFEEEE"
-                         />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:id="@+id/Layout21"
                 android:layout_marginTop="7dp"
                 android:background="#E0FFFF">
@@ -456,7 +312,7 @@
                         android:layout_width="fill_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:text="Import from SD card"
+                        android:text="Import from disk"
                         android:textColor="#FFFFFF"
                         android:id="@+id/textAlarmHead3"
                         android:gravity="center" />
@@ -475,7 +331,7 @@
                         android:layout_width="fill_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:text="Choose this option in order to import events previously backuped to SD card."
+                        android:text="Choose this option in order to import events previously backed up from disk."
                         android:layout_marginLeft="15dp"
                         android:layout_marginRight="15dp"
                         android:textColor="#000000"
@@ -497,7 +353,7 @@
                     <Button
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Import from SD card"
+                        android:text="Import from disk"
                         android:textAllCaps="false"
                         android:id="@+id/btmImportFromSdCard"
 
@@ -531,7 +387,7 @@
                         android:layout_width="fill_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:text="Save to SD card"
+                        android:text="Save to device"
                         android:textColor="#FFFFFF"
                         android:id="@+id/textAlarmHead31"
                         android:gravity="center" />
@@ -549,7 +405,7 @@
                         android:layout_width="fill_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:text="Choose this option in order to export all entries from this app to SD card."
+                        android:text="Choose this option in order to export all entries from this app to device storage."
                         android:layout_marginLeft="15dp"
                         android:layout_marginRight="15dp"
                         android:textColor="#000000"
@@ -571,7 +427,7 @@
                     <Button
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Save to SD card"
+                        android:text="Save to device"
                         android:textAllCaps="false"
                         android:id="@+id/btmExportToSDCard"
                         android:backgroundTint="#AFEEEE"
@@ -579,9 +435,69 @@
                          />
                 </LinearLayout>
             </LinearLayout>
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/LayoutShare"
+                android:layout_marginTop="7dp"
+                android:layout_marginBottom="7dp"
+                android:background="#E0FFFF">
+
+                <LinearLayout
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/LightSeaGreen"
+                    android:layout_marginTop="10dp">
+
+                    <TextView
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:attr/textAppearanceMedium"
+                        android:text="Share Backup"
+                        android:textColor="#FFFFFF"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp">
+
+                    <TextView
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:text="Choose this option to share your backup file via Email, WhatsApp, Google Drive, etc."
+                        android:layout_marginLeft="15dp"
+                        android:layout_marginRight="15dp"
+                        android:textColor="#000000"
+                        android:gravity="center"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="15dp"
+                    android:layout_marginRight="15dp"
+                    android:layout_marginBottom="7dp">
+
+                    <Button
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Share Backup"
+                        android:textAllCaps="false"
+                        android:id="@+id/btmShareBackup"
+                        android:backgroundTint="#AFEEEE" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
-    <android.support.design.widget.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

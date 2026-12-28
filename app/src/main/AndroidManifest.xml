@@ -1,27 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.apparpaltd.abhishek.birthdayanniversaryreminder" >
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="com.android.vending.BILLING" />
+
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <queries>
+        <package android:name="com.whatsapp" />
+    </queries>
 
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/AppTheme">
+
+        <property
+            android:name="android.adservices.AD_SERVICES_CONFIG"
+            tools:node="remove" />
+
         <activity
             android:name=".MainActivity"
-            android:label="@string/app_name"
-            android:screenOrientation="portrait" >
+            android:exported="true"
+            android:screenOrientation="unspecified" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -32,7 +45,8 @@
             android:name=".Detail"
             android:label="Detail"
             android:parentActivityName=".MainActivity"
-            android:screenOrientation="portrait"
+            android:exported="false"
+            android:screenOrientation="unspecified"
             android:theme="@style/AppTheme.NoActionBar" >
             <intent-filter>
                 <action android:name="com.example.abhishek.navigation_drawer.Detail" />
@@ -44,7 +58,8 @@
             android:name=".Update"
             android:label="Update"
             android:parentActivityName=".MainActivity"
-            android:screenOrientation="portrait" >
+            android:exported="false"
+            android:screenOrientation="unspecified" >
             <intent-filter>
                 <action android:name="com.example.abhishek.navigation_drawer.Update" />
 
@@ -54,7 +69,8 @@
         <activity
             android:name=".MoreInfoNotification"
             android:label="Wish"
-            android:screenOrientation="portrait" >
+            android:exported="false"
+            android:screenOrientation="unspecified" >
             <intent-filter>
                 <action android:name="com.example.abhishek.navigation_drawer.MoreInfoNotification" />
 
@@ -64,7 +80,8 @@
         <activity
             android:name=".AlarmAlertView"
             android:label="@string/title_activity_alarm_alert_view"
-            android:screenOrientation="portrait">
+            android:exported="false"
+            android:screenOrientation="unspecified">
             <intent-filter>
                 <action android:name="com.apparpaltd.abhishek.birthdayanniversaryreminder.AlarmAlertView" />
 
@@ -72,20 +89,22 @@
             </intent-filter>
         </activity>
 
-        <!--<meta-data
-            android:name="com.google.android.gms.version"
-            android:value="@integer/google_play_services_version" />-->
-
         <activity
             android:name="com.google.android.gms.ads.AdActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+            android:exported="false"
             android:theme="@android:style/Theme.Translucent" />
 
-        <receiver android:name=".SchedularReciever" />
-        <receiver android:name=".AlarmSchedularReciever" />
+        <receiver
+            android:name=".SchedularReciever"
+            android:exported="false" />
+        <receiver
+            android:name=".AlarmSchedularReciever"
+            android:exported="false" />
         <receiver
             android:name=".BootReciever"
-            android:enabled="false" >
+            android:enabled="false"
+            android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
@@ -100,17 +119,15 @@
             android:exported="false" />
         <activity
             android:name=".Pop_up"
+            android:exported="false"
             android:theme="@style/Theme.Transparent" >
         </activity>
-
-        <meta-data
-            android:name="com.google.android.gms.version"
-            android:value="@integer/google_play_services_version" />
 
         <activity
             android:name=".SignUp"
             android:label="@string/title_activity_sign_up"
-            android:screenOrientation="portrait"
+            android:exported="false"
+            android:screenOrientation="unspecified"
             android:windowSoftInputMode="stateHidden" >
             <intent-filter>
                 <action android:name="com.apparpaltd.abhishek.birthdayanniversaryreminder.SignUp" />
@@ -121,7 +138,8 @@
         <activity
             android:name=".Login"
             android:label="@string/title_activity_login"
-            android:screenOrientation="portrait"
+            android:exported="false"
+            android:screenOrientation="unspecified"
             android:windowSoftInputMode="stateHidden" >
             <intent-filter>
                 <action android:name="com.apparpaltd.abhishek.birthdayanniversaryreminder.Login" />
@@ -130,13 +148,6 @@
             </intent-filter>
         </activity>
 
-        <service
-            android:name=".FcmInstanceIdService"
-            android:exported="false" >
-            <intent-filter>
-                <action android:name="com.google.firebase.INSTANCE_ID_EVENT" />
-            </intent-filter>
-        </service>
         <service
             android:name=".FcmMessagingService"
             android:exported="false" >
@@ -148,18 +159,21 @@
         <activity
             android:name=".InAppBilling"
             android:label="@string/title_activity_in_app_billing"
-            android:screenOrientation="portrait"
+            android:exported="false"
+            android:screenOrientation="unspecified"
             android:theme="@style/AppTheme.NoActionBar" >
         </activity>
         <activity
             android:name=".ForgetPassword"
             android:label="@string/title_activity_forget_password"
-            android:screenOrientation="portrait" >
+            android:exported="false"
+            android:screenOrientation="unspecified" >
         </activity>
         <activity
-            android:name=".Profile"
-            android:label="@string/title_activity_profile"
-            android:screenOrientation="portrait">
+            android:name="com.apparpaltd.abhishek.birthdayanniversaryreminder.Profile"
+            android:label="Profile"
+            android:exported="false"
+            android:screenOrientation="unspecified">
             <intent-filter>
                 <action android:name="com.apparpaltd.abhishek.birthdayanniversaryreminder.Profile" />
 
@@ -169,6 +183,16 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-6638824679860636~2214700506"/>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

@@ -11,11 +11,12 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.provider.Telephony;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.widget.CardView;
-import android.support.v7.widget.RecyclerView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.cardview.widget.CardView;
+import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -249,25 +250,43 @@ public class CardAdapterUpcoming extends RecyclerView.Adapter<CardAdapterUpcomin
                     } else {
                         if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE)
                                 != PackageManager.PERMISSION_GRANTED) {
-                            AlertDialog.Builder alert_builder =  new AlertDialog.Builder(context);
-                            alert_builder.setTitle("Call Permission");
-                            alert_builder.setMessage("Please provide call permission and click again to call OR Cancel the request and use dialer to call.\n").setCancelable(false)
-                                    .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                            AlertDialog.Builder alert_builder = new AlertDialog.Builder(context);
+                            alert_builder.setTitle("Call Permission Required");
+                            alert_builder.setMessage("To make direct calls from the app, Call Phone permission is required.\n\n" +
+                                    "• Tap 'Grant' to request permission.\n" +
+                                    "• Tap 'App Settings' if permission was disabled.\n" +
+                                    "• Tap 'Use Dialer' to open phone dialer instead.")
+                                    .setCancelable(true)
+                                    .setPositiveButton("Grant", new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
                                             ActivityCompat.requestPermissions((Activity) context,
                                                     new String[]{Manifest.permission.CALL_PHONE},
                                                     MY_PERMISSIONS_REQUEST_CALL_PHONE);
                                         }
-                                    }).setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialog, int which) {
-                                    dialog.cancel();
-                                    Intent intent = new Intent(Intent.ACTION_DIAL);
-                                    intent.setData(Uri.parse("tel:"+contactNo));
-                                    context.startActivity(intent);
-                                }
-                            });
+                                    })
+                                    .setNeutralButton("App Settings", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            try {
+                                                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                                                Uri uri = Uri.fromParts("package", context.getPackageName(), null);
+                                                intent.setData(uri);
+                                                context.startActivity(intent);
+                                            } catch (Exception e) {
+                                                Toast.makeText(context, "Unable to open settings", Toast.LENGTH_SHORT).show();
+                                            }
+                                        }
+                                    })
+                                    .setNegativeButton("Use Dialer", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            dialog.dismiss();
+                                            Intent intent = new Intent(Intent.ACTION_DIAL);
+                                            intent.setData(Uri.parse("tel:" + contactNo));
+                                            context.startActivity(intent);
+                                        }
+                                    });
                             AlertDialog alert = alert_builder.create();
                             alert.show();
                         } else {
@@ -284,26 +303,34 @@ public class CardAdapterUpcoming extends RecyclerView.Adapter<CardAdapterUpcomin
                 public void onClick(View v) {
                     String smsData = textHiddenSmsData.getText().toString();
                     String contactNo = textHiddenContact.getText().toString();
-                    contactNo = contactNo.replace("+", "").replace(" ", "");
-                    PackageManager pm=context.getPackageManager();
+                    String cleanContactNo = contactNo != null ? contactNo.replace("+", "").replace(" ", "").trim() : "";
+                    String message = (smsData != null && !smsData.isEmpty()) ? smsData : ".";
+                    PackageManager pm = context.getPackageManager();
                     try {
-                        Intent waIntent = new Intent("android.intent.action.MAIN");
-                        waIntent.putExtra("jid", contactNo + "@s.whatsapp.net");
-                        waIntent.setType("text/plain");
-                        if(null!=smsData && !"".equalsIgnoreCase(smsData)){
-                            waIntent.putExtra(Intent.EXTRA_TEXT, smsData);
-                        }else{
-                            waIntent.putExtra(Intent.EXTRA_TEXT, ".");
+                        pm.getPackageInfo("com.whatsapp", PackageManager.GET_META_DATA);
+                        Intent waIntent;
+                        if (!cleanContactNo.isEmpty()) {
+                            String url = "https://api.whatsapp.com/send?phone=" + cleanContactNo + "&text=" + Uri.encode(message);
+                            waIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        } else {
+                            waIntent = new Intent(Intent.ACTION_SEND);
+                            waIntent.setType("text/plain");
+                            waIntent.putExtra(Intent.EXTRA_TEXT, message);
+                            waIntent.setPackage("com.whatsapp");
                         }
-                        //waIntent.putExtra(Intent.EXTRA_TEXT, " ");
-                        waIntent.setAction(Intent.ACTION_SEND);
-                        PackageInfo info=pm.getPackageInfo("com.whatsapp", PackageManager.GET_META_DATA);
-                        //Check if package exists or not. If not then code
-                        //in catch block will be called
-                        waIntent.setPackage("com.whatsapp");
                         context.startActivity(waIntent);
                     } catch (PackageManager.NameNotFoundException e) {
                         Toast.makeText(context, "WhatsApp not Installed", Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        Intent waIntent = new Intent(Intent.ACTION_SEND);
+                        waIntent.setType("text/plain");
+                        waIntent.putExtra(Intent.EXTRA_TEXT, message);
+                        waIntent.setPackage("com.whatsapp");
+                        try {
+                            context.startActivity(waIntent);
+                        } catch (Exception ex) {
+                            Toast.makeText(context, "Unable to open WhatsApp", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
             });
@@ -358,7 +385,7 @@ public class CardAdapterUpcoming extends RecyclerView.Adapter<CardAdapterUpcomin
                         occasion = customEvent.getText().toString();
                     }
                 }
-                Intent intent = new Intent("com.example.abhishek.navigation_drawer.Detail");
+                Intent intent = new Intent(context, Detail.class);
                 intent.putExtra("occasion", occasion);
                 intent.putExtra("name", cardtitle.getText().toString());
                 intent.putExtra("date", cardDate.getText().toString());

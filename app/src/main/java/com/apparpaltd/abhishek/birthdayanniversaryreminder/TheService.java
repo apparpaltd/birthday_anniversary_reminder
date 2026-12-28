@@ -24,9 +24,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
 
-import android.support.v4.app.NotificationManagerCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v4.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.app.NotificationCompat;
 import android.telephony.SmsManager;
 import android.view.WindowManager;
 
@@ -94,7 +94,11 @@ import java.util.TimerTask;
                                 //Toast.makeText(TheService.this, "Alarm Time = Current Time", Toast.LENGTH_LONG).show();
                                 //System.out.println("Alarm Time = Current Time");
                                 Intent intent = new Intent();
-                                PendingIntent pintent = PendingIntent.getActivity(TheService.this, 0, intent, 0);
+                                int pendingFlags = 0;
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                    pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
+                                }
+                                PendingIntent pintent = PendingIntent.getActivity(TheService.this, 0, intent, pendingFlags);
                                 Notification noti = new Notification.Builder(TheService.this)
                                         .setTicker(cursor.getString(0))
                                         .setContentTitle(cursor.getString(1) + "'s " + cursor.getString(0))
@@ -174,8 +178,11 @@ import java.util.TimerTask;
                                 TaskStackBuilder taskStackBuilder = TaskStackBuilder.create(this);
                                 taskStackBuilder.addParentStack(MoreInfoNotification.class);
                                 taskStackBuilder.addNextIntent(mreInfoIntent);
-                                // PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(0,PendingIntent.FLAG_UPDATE_CURRENT);
-                                PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(count,PendingIntent.FLAG_UPDATE_CURRENT);
+                                int pendingFlags1 = PendingIntent.FLAG_UPDATE_CURRENT;
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                    pendingFlags1 |= PendingIntent.FLAG_IMMUTABLE;
+                                }
+                                PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(count, pendingFlags1);
 
                                 NotificationCompat.Builder mBuilder =
                                         (NotificationCompat.Builder) new NotificationCompat.Builder(this)
@@ -198,7 +205,15 @@ import java.util.TimerTask;
                             }else {
                                 //System.out.println("Permission already granted for SEND_SMS");
                                 try {
-                                    SmsManager.getDefault().sendTextMessage(contactNo, null, smsData, null, null);
+                                    SmsManager smsManager;
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                        smsManager = getSystemService(SmsManager.class);
+                                    } else {
+                                        smsManager = SmsManager.getDefault();
+                                    }
+                                    if (smsManager != null) {
+                                        smsManager.sendTextMessage(contactNo, null, smsData, null, null);
+                                    }
                                     ContentValues values = new ContentValues();
                                     values.put("address", contactNo);
                                     values.put("body", smsData);
@@ -216,8 +231,11 @@ import java.util.TimerTask;
                                     TaskStackBuilder taskStackBuilder = TaskStackBuilder.create(this);
                                     taskStackBuilder.addParentStack(MoreInfoNotification.class);
                                     taskStackBuilder.addNextIntent(mreInfoIntent);
-                                    // PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(0,PendingIntent.FLAG_UPDATE_CURRENT);
-                                    PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(count,PendingIntent.FLAG_UPDATE_CURRENT);
+                                    int pendingFlags2 = PendingIntent.FLAG_UPDATE_CURRENT;
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                        pendingFlags2 |= PendingIntent.FLAG_IMMUTABLE;
+                                    }
+                                    PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(count, pendingFlags2);
 
                                     NotificationCompat.Builder mBuilder =
                                             (NotificationCompat.Builder) new NotificationCompat.Builder(this)
@@ -263,8 +281,11 @@ import java.util.TimerTask;
         TaskStackBuilder taskStackBuilder = TaskStackBuilder.create(this);
         taskStackBuilder.addParentStack(MoreInfoNotification.class);
         taskStackBuilder.addNextIntent(mreInfoIntent);
-       // PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(0,PendingIntent.FLAG_UPDATE_CURRENT);
-                PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID,PendingIntent.FLAG_UPDATE_CURRENT);
+                int pendingFlags3 = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    pendingFlags3 |= PendingIntent.FLAG_IMMUTABLE;
+                }
+                PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID, pendingFlags3);
 
                 /*NotificationCompat.Builder mBuilder =
                         (NotificationCompat.Builder) new NotificationCompat.Builder(this)
@@ -300,8 +321,10 @@ import java.util.TimerTask;
                     mBuilder.setSmallIcon(R.mipmap.ic_launcher);
                 }
                 NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-                // notificationId is a unique int for each notification that you must define
-                notificationManager.notify(notiID, mBuilder.build());
+                try {
+                    notificationManager.notify(notiID, mBuilder.build());
+                } catch (SecurityException ignored) {
+                }
 
                 notiID++;
                 count--;
@@ -414,8 +437,11 @@ import java.util.TimerTask;
         TaskStackBuilder taskStackBuilder = TaskStackBuilder.create(TheService.this);
         taskStackBuilder.addParentStack(MoreInfoNotification.class);
         taskStackBuilder.addNextIntent(mreInfoIntent);
-        // PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(0,PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID, PendingIntent.FLAG_UPDATE_CURRENT);
+        int pendingFlags4 = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pendingFlags4 |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID, pendingFlags4);
 
         createNotificationChannel();
         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(TheService.this,getString(R.string.channel_name))
@@ -437,8 +463,10 @@ import java.util.TimerTask;
         nmanager.notify(notiID, mBuilder.build());*/
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-        // notificationId is a unique int for each notification that you must define
-        notificationManager.notify(notiID, mBuilder.build());
+        try {
+            notificationManager.notify(notiID, mBuilder.build());
+        } catch (SecurityException ignored) {
+        }
     }
 
     public void setRingingAlarm(Context context, final String name, final String occasion, final String contactNo, final String smsData, final String sendSMSAutoFlag){
@@ -462,7 +490,7 @@ import java.util.TimerTask;
             if("Yes".equalsIgnoreCase(paramValue)){
                 System.out.println("All Alarm cancelled from setting");
             }else{
-                Intent intent = new Intent("com.apparpaltd.abhishek.birthdayanniversaryreminder.AlarmAlertView");
+                Intent intent = new Intent(TheService.this, AlarmAlertView.class);
                 intent.putExtra("name", name);
                 intent.putExtra("occasion", occasion);
                 intent.putExtra("contactNo", contactNo);
@@ -499,7 +527,7 @@ import java.util.TimerTask;
                     .setPositiveButton("Wish", new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
-                            Intent intent = new Intent("com.example.abhishek.navigation_drawer.MoreInfoNotification");
+                            Intent intent = new Intent(TheService.this, MoreInfoNotification.class);
                             intent.putExtra("name", name);
                             intent.putExtra("occasion", occasion);
                             intent.putExtra("contactNo", contactNo);
@@ -559,22 +587,19 @@ import java.util.TimerTask;
             if(1==day_x){
                 month_event_count(day_x,month_x);
             }
-            //For Automatically backup data data to sd card
+            //For Automatically backup data to device storage
             if(0==(day_x%7)){
-                if (ContextCompat.checkSelfPermission(TheService.this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    DataBaseHelper db = new DataBaseHelper(TheService.this);
-                    Cursor cursor = db.getConfigParamValue("AutomaticBackup");
-                    String paramValue="No";
-                    while(cursor.moveToNext()) {
-                        paramValue = cursor.getString(0);
-                    }
-                    if("Yes".equalsIgnoreCase(paramValue)){
-                        Intent intent1 = new Intent(TheService.this, BackgroundService.class);
-                        intent1.setAction("exportToSDCard");
-                        intent1.putExtra("method", "Automatic");
-                        startService(intent1);
-                    }
+                DataBaseHelper db = new DataBaseHelper(TheService.this);
+                Cursor cursor = db.getConfigParamValue("AutomaticBackup");
+                String paramValue="No";
+                while(cursor.moveToNext()) {
+                    paramValue = cursor.getString(0);
+                }
+                if("Yes".equalsIgnoreCase(paramValue)){
+                    Intent intent1 = new Intent(TheService.this, BackgroundService.class);
+                    intent1.setAction("exportToSDCard");
+                    intent1.putExtra("method", "Automatic");
+                    startService(intent1);
                 }
             }
             try {

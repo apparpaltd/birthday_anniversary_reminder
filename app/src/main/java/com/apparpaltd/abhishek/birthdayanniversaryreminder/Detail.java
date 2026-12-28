@@ -7,11 +7,12 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.design.widget.CollapsingToolbarLayout;
-import android.support.design.widget.FloatingActionButton;
-import android.support.design.widget.Snackbar;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.Toolbar;
+import com.google.android.material.appbar.CollapsingToolbarLayout;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.snackbar.Snackbar;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -23,6 +24,7 @@ import android.widget.Toast;
 
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.AdView;
 
 import org.json.JSONException;
@@ -64,7 +66,7 @@ public class Detail extends AppCompatActivity {
             }
 
             @Override
-            public void onAdFailedToLoad(int error) {
+            public void onAdFailedToLoad(@NonNull LoadAdError adError) {
                 mAdView.setVisibility(View.GONE);
                 //System.out.println("Inside onAdFailedToLoad");
             }
@@ -351,7 +353,7 @@ public class Detail extends AppCompatActivity {
     }
 
     public void update(){
-        Intent intent = new Intent("com.example.abhishek.navigation_drawer.Update");
+        Intent intent = new Intent(Detail.this, Update.class);
         intent.putExtra("occasion",occasion);
         intent.putExtra("name",name);
         intent.putExtra("birth_Date",birthDate);

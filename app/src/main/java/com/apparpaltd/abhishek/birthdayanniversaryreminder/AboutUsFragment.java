@@ -1,11 +1,14 @@
 package com.apparpaltd.abhishek.birthdayanniversaryreminder;
 
-
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.support.v4.app.Fragment;
+import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 
 /**
@@ -22,6 +25,16 @@ public class AboutUsFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_about_us, container, false);
+        TextView versionTextView = view.findViewById(R.id.textView10);
+        Context context = getContext();
+        if (versionTextView != null && context != null) {
+            try {
+                PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+                versionTextView.setText("Version " + pInfo.versionName);
+            } catch (PackageManager.NameNotFoundException e) {
+                // Ignore exception
+            }
+        }
         return view;
     }
 

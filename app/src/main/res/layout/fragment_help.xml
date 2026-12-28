@@ -82,7 +82,7 @@
             android:layout_below="@+id/howToSelectDateLinearLayout"
             android:textAppearance="?android:attr/textAppearanceMedium"
             android:textColor="#0000FF"
-            android:text="Not able to import from SD card?"/>
+            android:text="Not able to import or save to device storage?"/>
         <LinearLayout
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
@@ -103,6 +103,7 @@
                 android:layout_marginTop="15dp"
                 android:textColor="@color/blue"
                 android:id="@+id/btnNotAbleToImportFromSDCard"
+                android:visibility="gone"
                 android:layout_gravity="center_horizontal"
                 android:text="View Steps"/>
         </LinearLayout>

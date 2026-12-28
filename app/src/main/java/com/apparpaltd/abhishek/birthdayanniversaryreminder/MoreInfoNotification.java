@@ -11,10 +11,11 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.provider.Telephony;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AppCompatActivity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -27,7 +28,11 @@ import android.widget.Toast;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
-import com.google.android.gms.ads.InterstitialAd;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+
+import androidx.annotation.NonNull;
 
 public class MoreInfoNotification extends AppCompatActivity {
 
@@ -59,15 +64,16 @@ public class MoreInfoNotification extends AppCompatActivity {
         sharedPreferences = getSharedPreferences("com.apparpaltd.abhishek.birthdayanniversaryreminder", MODE_PRIVATE);
         mAdView = (AdView) findViewById(R.id.adViewNotification);
 
-        mInterstitialAd = new InterstitialAd(this);
-        mInterstitialAd.setAdUnitId(Common.interstitialAddUnit);
-        mInterstitialAd.loadAd(new AdRequest.Builder().build());
-        /*mInterstitialAd.setAdListener(new AdListener(){
+        InterstitialAd.load(this, Common.interstitialAddUnit, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
             @Override
-            public void onAdClosed() {
-                openHomeActivity();
+            public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
+                mInterstitialAd = interstitialAd;
             }
-        });*/
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+                mInterstitialAd = null;
+            }
+        });
 
         mAdView.setAdListener(new AdListener() {
             @Override
@@ -77,7 +83,7 @@ public class MoreInfoNotification extends AppCompatActivity {
             }
 
             @Override
-            public void onAdFailedToLoad(int error) {
+            public void onAdFailedToLoad(@NonNull LoadAdError adError) {
                 mAdView.setVisibility(View.GONE);
                 System.out.println("Inside onAdFailedToLoad");
             }
@@ -240,19 +246,49 @@ public class MoreInfoNotification extends AppCompatActivity {
                 } else {
                     if (ContextCompat.checkSelfPermission(MoreInfoNotification.this, Manifest.permission.CALL_PHONE)
                             != PackageManager.PERMISSION_GRANTED) {
-
-                        // No explanation needed, we can request the permission.
-                        //System.out.println("Requesting for permission");
-                        ActivityCompat.requestPermissions(MoreInfoNotification.this,
-                                new String[]{Manifest.permission.CALL_PHONE},
-                                MY_PERMISSIONS_REQUEST_CALL_PHONE);
+                        AlertDialog.Builder alert_builder = new AlertDialog.Builder(MoreInfoNotification.this);
+                        alert_builder.setTitle("Call Permission Required");
+                        alert_builder.setMessage("To make direct calls from the app, Call Phone permission is required.\n\n" +
+                                "• Tap 'Grant' to request permission.\n" +
+                                "• Tap 'App Settings' if permission was disabled.\n" +
+                                "• Tap 'Use Dialer' to open phone dialer instead.")
+                                .setCancelable(true)
+                                .setPositiveButton("Grant", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        ActivityCompat.requestPermissions(MoreInfoNotification.this,
+                                                new String[]{Manifest.permission.CALL_PHONE},
+                                                MY_PERMISSIONS_REQUEST_CALL_PHONE);
+                                    }
+                                })
+                                .setNeutralButton("App Settings", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        try {
+                                            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                                            Uri uri = Uri.fromParts("package", getPackageName(), null);
+                                            intent.setData(uri);
+                                            startActivity(intent);
+                                        } catch (Exception e) {
+                                            Toast.makeText(MoreInfoNotification.this, "Unable to open settings", Toast.LENGTH_SHORT).show();
+                                        }
+                                    }
+                                })
+                                .setNegativeButton("Use Dialer", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        dialog.dismiss();
+                                        Intent intent = new Intent(Intent.ACTION_DIAL);
+                                        intent.setData(Uri.parse("tel:" + contactNo));
+                                        startActivity(intent);
+                                    }
+                                });
+                        AlertDialog alert = alert_builder.create();
+                        alert.show();
                     } else {
-                        //System.out.println("Permission already granted in MoreInfoNotification");
                         Intent callIntent = new Intent(Intent.ACTION_CALL);
                         callIntent.setData(Uri.parse("tel:" + contactNo));
                         startActivity(callIntent);
-                        //for closing activity
-                        //finish();
                     }
                 }
             }
@@ -260,41 +296,48 @@ public class MoreInfoNotification extends AppCompatActivity {
     }
 
     public void openWhatsApp(){
-        {
-            btmWhatsApp.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    PackageManager pm=getPackageManager();
-                    try {
-                        Intent waIntent = new Intent(Intent.ACTION_SEND);
+        btmWhatsApp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String cleanContactNo = contactNo != null ? contactNo.replace("+", "").replace(" ", "").trim() : "";
+                String message = (smsData != null && !smsData.isEmpty()) ? smsData : ".";
+                PackageManager pm = getPackageManager();
+                try {
+                    pm.getPackageInfo("com.whatsapp", PackageManager.GET_META_DATA);
+                    Intent waIntent;
+                    if (!cleanContactNo.isEmpty()) {
+                        String url = "https://api.whatsapp.com/send?phone=" + cleanContactNo + "&text=" + Uri.encode(message);
+                        waIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    } else {
+                        waIntent = new Intent(Intent.ACTION_SEND);
                         waIntent.setType("text/plain");
-                        if(null!=smsData && !"".equalsIgnoreCase(smsData)){
-                            waIntent.putExtra(Intent.EXTRA_TEXT, smsData);
-                        }else{
-                            waIntent.putExtra(Intent.EXTRA_TEXT, ".");
-                            //System.out.println("SMSData is blank");
-                        }
-                        PackageInfo info=pm.getPackageInfo("com.whatsapp", PackageManager.GET_META_DATA);
-                        //Check if package exists or not. If not then code
-                        //in catch block will be called
+                        waIntent.putExtra(Intent.EXTRA_TEXT, message);
                         waIntent.setPackage("com.whatsapp");
+                    }
+                    startActivity(waIntent);
+                } catch (PackageManager.NameNotFoundException e) {
+                    Toast.makeText(MoreInfoNotification.this, "WhatsApp not Installed", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Intent waIntent = new Intent(Intent.ACTION_SEND);
+                    waIntent.setType("text/plain");
+                    waIntent.putExtra(Intent.EXTRA_TEXT, message);
+                    waIntent.setPackage("com.whatsapp");
+                    try {
                         startActivity(waIntent);
-                        //for closing activity
-                        //finish();
-                    } catch (PackageManager.NameNotFoundException e) {
-                        Toast.makeText(MoreInfoNotification.this, "WhatsApp not Installed", Toast.LENGTH_SHORT).show();
+                    } catch (Exception ex) {
+                        Toast.makeText(MoreInfoNotification.this, "Unable to open WhatsApp", Toast.LENGTH_SHORT).show();
                     }
                 }
-            });
-        }
+            }
+        });
     }
 
     public void closeView(){
         btmClose.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(!isAddFree && !isInterstitialAddPopulated && mInterstitialAd.isLoaded()){
-                    mInterstitialAd.show();
+                if(!isAddFree && !isInterstitialAddPopulated && mInterstitialAd != null){
+                    mInterstitialAd.show(MoreInfoNotification.this);
                     isInterstitialAddPopulated=true;
                     Toast.makeText(MoreInfoNotification.this,"Click again to close.",Toast.LENGTH_LONG).show();
                 }else{
@@ -335,8 +378,8 @@ public class MoreInfoNotification extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if(!isAddFree && !isInterstitialAddPopulated && mInterstitialAd.isLoaded()){
-            mInterstitialAd.show();
+        if(!isAddFree && !isInterstitialAddPopulated && mInterstitialAd != null){
+            mInterstitialAd.show(MoreInfoNotification.this);
             isInterstitialAddPopulated=true;
             Toast.makeText(MoreInfoNotification.this,"Click again to exit.",Toast.LENGTH_LONG).show();
         }else{

@@ -15,10 +15,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.ContactsContract;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AlertDialog;
-import android.support.v7.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -35,9 +35,11 @@ import android.widget.RadioGroup;
 import android.widget.TimePicker;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -93,7 +95,7 @@ public class Update extends AppCompatActivity {
             }
 
             @Override
-            public void onAdFailedToLoad(int error) {
+            public void onAdFailedToLoad(@NonNull LoadAdError adError) {
                 mAdView.setVisibility(View.GONE);
                 System.out.println("Inside onAdFailedToLoad");
             }
@@ -787,11 +789,21 @@ public class Update extends AppCompatActivity {
             return dlg;
         }
         if(id==Dialog_z){
-            //hour_x = cal.get(Calendar.HOUR_OF_DAY);
-            //minute_x = cal.get(Calendar.MINUTE);
-            hour_x=0;
-            minute_x=0;
-            return new TimePickerDialog(Update.this, timePicerListner, hour_x, minute_x,false);
+            String savedTime = textAlarmTimeHidden != null ? textAlarmTimeHidden.getText().toString() : "";
+            try {
+                if (savedTime.contains(":")) {
+                    String[] parts = savedTime.split(":");
+                    hour_x = Integer.parseInt(parts[0].trim());
+                    minute_x = Integer.parseInt(parts[1].trim());
+                } else {
+                    hour_x = 0;
+                    minute_x = 0;
+                }
+            } catch (Exception e) {
+                hour_x = 0;
+                minute_x = 0;
+            }
+            return new TimePickerDialog(Update.this, timePicerListner, hour_x, minute_x, false);
         }
         return null;
     }

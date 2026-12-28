@@ -2,8 +2,8 @@ package com.apparpaltd.abhishek.birthdayanniversaryreminder;
 
 import android.content.Context;
 import android.content.Intent;
-import android.support.v7.widget.CardView;
-import android.support.v7.widget.RecyclerView;
+import androidx.cardview.widget.CardView;
+import androidx.recyclerview.widget.RecyclerView;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -201,7 +201,7 @@ public class CardAdapter extends RecyclerView.Adapter<CardAdapter.ViewHolder> {
                             occasion = customEvent.getText().toString();
                         }
                     }
-                    Intent intent = new Intent("com.example.abhishek.navigation_drawer.Detail");
+                    Intent intent = new Intent(context, Detail.class);
                     intent.putExtra("occasion", occasion);
                     intent.putExtra("name", cardtitle.getText().toString());
                     intent.putExtra("date", cardDate.getText().toString());

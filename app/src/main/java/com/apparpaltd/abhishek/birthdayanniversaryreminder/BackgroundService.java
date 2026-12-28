@@ -19,13 +19,19 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import android.net.Uri;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Calendar;
+import java.util.Date;
 
 import cz.msebera.android.httpclient.Header;
 import cz.msebera.android.httpclient.entity.StringEntity;
@@ -326,16 +332,16 @@ public class BackgroundService extends IntentService {
     public void exportToSDCard(String method){
         db = new DataBaseHelper(BackgroundService.this);
         Cursor cursor = db.viewdata();
-        File myDirectory = new File(Environment.getExternalStorageDirectory(), "BirthdayAnniversaryReminder");
+        File myDirectory = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "BirthdayAnniversaryReminder");
         if(!myDirectory.exists()) {
             myDirectory.mkdirs();
         }
-        String path = Environment.getExternalStorageDirectory().getPath() + "/BirthdayAnniversaryReminder/BAR.txt";
-        System.out.println("path : "+path);
-        File file = new File(path);
+        Calendar calendar = Calendar.getInstance();
+        String date = calendar.get(Calendar.DAY_OF_MONTH) + "-" + Common.getMonth((calendar.get(Calendar.MONTH) + 1)) + "-" + calendar.get(Calendar.YEAR);
+        File file = new File(myDirectory, "BAR_" + date + ".txt");
         try {
-            fw = new FileWriter(file.getAbsoluteFile(),false);
-            bw = new BufferedWriter(fw);
+            FileWriter fw = new FileWriter(file.getAbsoluteFile(), false);
+            BufferedWriter bw = new BufferedWriter(fw);
             while(cursor.moveToNext()){
                 bw.append(cursor.getString(0)+"," +cursor.getString(1)+"," +cursor.getString(2)+"," +cursor.getString(3)+","
                         +cursor.getString(4)+"," +cursor.getString(5)+"," +cursor.getString(6)+"," +cursor.getString(7)+","
@@ -347,7 +353,7 @@ public class BackgroundService extends IntentService {
                 mHandler.post(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(BackgroundService.this, "Export Finished ...", Toast.LENGTH_LONG).show();
+                        Toast.makeText(BackgroundService.this, "Exported successfully to Documents/BirthdayAnniversaryReminder", Toast.LENGTH_LONG).show();
                     }
                 });
             }
@@ -357,19 +363,24 @@ public class BackgroundService extends IntentService {
     }
 
     public void importFromSdCard(String path){
-        String csvFileToRead = Environment.getExternalStorageDirectory().getPath() + "/BAR.csv";
         BufferedReader br = null;
         String line = "";
         String splitBy = ",";
         DataBaseHelper dataBaseHelper = new DataBaseHelper(BackgroundService.this);
-        Integer insertCount =0;
+        Integer insertCount = 0;
 
         try {
-            br = new BufferedReader(new FileReader(path));
+            Uri uri = Uri.parse(path);
+            InputStream inputStream;
+            if (path != null && path.startsWith("content://")) {
+                inputStream = getContentResolver().openInputStream(uri);
+            } else {
+                inputStream = new FileInputStream(new File(path));
+            }
+            br = new BufferedReader(new InputStreamReader(inputStream));
             while ((line = br.readLine()) != null) {
                 String[] req = line.split(splitBy);
                 String smsData="";
-                System.out.println("Length : "+req.length);
                 if(req.length==11){
                     smsData="";
                 }else{
@@ -380,15 +391,9 @@ public class BackgroundService extends IntentService {
                         break;
                     }
                 }
-                System.out.println(req[0]+" | "+req[1]+" | "+req[2]+" | "+req[4]+" | "+req[5]+" | "+req[6]+" | "+req[7]
-                        +" | "+req[8]+" | "+req[9]+" | "+req[10]);
-                //Cursor cursor = dataBaseHelper.eventCountForSyncing(req[0],req[1],req[2],Integer.parseInt(req[3]),Integer.parseInt(req[4]),req[5],Integer.parseInt(req[6]),Integer.parseInt(req[7]),req[8],req[9],req[10],smsData);
-                /*Cursor cursor = dataBaseHelper.eventCountForSyncing(req[0],req[1],Integer.parseInt(req[3]),Integer.parseInt(req[4]),req[5],Integer.parseInt(req[6]),Integer.parseInt(req[7]),req[8],req[9],req[10],smsData);
-                int count = cursor.getCount();*/
 
                 int count = dataBaseHelper.eventCountForSyncing(req[0], req[1], Integer.parseInt(req[3]), Integer.parseInt(req[4]), req[5], Integer.parseInt(req[6]), Integer.parseInt(req[7]), req[8], req[9], req[10], smsData);
 
-                System.out.println("Count of Duplicate : "+count);
                 if(count==0) {
                     dataBaseHelper.addData(req[0],req[1],req[2],Integer.parseInt(req[3]),Integer.parseInt(req[4]),req[5],Integer.parseInt(req[6]),Integer.parseInt(req[7]),req[8],req[9],req[10],smsData);
                     insertCount++;
@@ -405,12 +410,14 @@ public class BackgroundService extends IntentService {
                     Toast.makeText(BackgroundService.this, toastMessage, Toast.LENGTH_LONG).show();
                 }
             });
-        }catch (FileNotFoundException e){
-            Toast.makeText(BackgroundService.this, "Wrong file selected. Please select BAR.txt file.", Toast.LENGTH_LONG).show();
+        }catch (Exception e){
             e.printStackTrace();
-        }catch (IOException e){
-            Toast.makeText(BackgroundService.this, "Wrong file selected. Please select BAR.txt file.", Toast.LENGTH_LONG).show();
-            e.printStackTrace();
+            mHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(BackgroundService.this, "Wrong file selected or unable to read file.", Toast.LENGTH_LONG).show();
+                }
+            });
         }finally{
             if (br != null) {
                 try {

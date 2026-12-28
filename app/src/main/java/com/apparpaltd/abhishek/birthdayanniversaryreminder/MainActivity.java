@@ -12,17 +12,17 @@ import android.content.res.Configuration;
 import android.content.res.TypedArray;
 import android.net.Uri;
 import android.os.Build;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.app.FragmentTransaction;
-import android.support.v4.content.ContextCompat;
-import android.support.v4.view.GravityCompat;
-import android.support.v4.view.MenuItemCompat;
-import android.support.v4.widget.DrawerLayout;
-import android.support.v7.app.ActionBarDrawerToggle;
-import android.support.v7.app.ActionBar;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
-import android.support.v7.widget.SearchView;
+import androidx.core.app.ActivityCompat;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.GravityCompat;
+import androidx.core.view.MenuItemCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -35,9 +35,11 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
 
 import java.util.ArrayList;
 
@@ -54,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
     FragmentTransaction fragmentTransaction;
     public static final int MY_PERMISSIONS_REQUEST_SEND_SMS=101;
     public static final int MY_PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE=102;
+    public static final int MY_PERMISSIONS_REQUEST_POST_NOTIFICATIONS=103;
     String eventMsg=null;
     SharedPreferences sharedPreferences = null;
     SharedPreferences.Editor editor;
@@ -87,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onAdFailedToLoad(int error) {
+            public void onAdFailedToLoad(@NonNull LoadAdError adError) {
                 mAdView.setVisibility(View.GONE);
             }
 
@@ -114,6 +117,10 @@ public class MainActivity extends AppCompatActivity {
         //Calling scheduler receiver for start the scheduler
         SchedularReciever receiver = new SchedularReciever();
         receiver.setAlarm(this);
+
+        // Request Notification Permission on launch
+        checkAndRequestNotificationPermission();
+
         //getting flag for open add fragment after adding one event
         Intent intent = getIntent();
         AddNewItemFlag = intent.getIntExtra("AddNewItemFlag", 1);
@@ -128,16 +135,11 @@ public class MainActivity extends AppCompatActivity {
         menuItems = getResources().getStringArray(R.array.menu_array);
         menuIcons = getResources().obtainTypedArray(R.array.menu_icon_array);
         navDrawerItems = new ArrayList<MenuItemDto>();
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(0, -1), menuItems[0]));
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(1,-1),menuItems[1]));
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(2, -1), menuItems[2]));
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(3,-1),menuItems[3]));
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(4, -1), menuItems[4]));
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(5, -1), menuItems[5]));
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(6, -1), menuItems[6]));
-        navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(7, -1), menuItems[7]));
-        if(!isAddFree){
-            navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(8, -1), menuItems[8]));
+        for (int idx = 0; idx < menuItems.length; idx++) {
+            if (idx == (menuItems.length - 1) && isAddFree) {
+                continue;
+            }
+            navDrawerItems.add(new MenuItemDto(menuIcons.getResourceId(idx, -1), menuItems[idx]));
         }
         // Recycle the typed array
         menuIcons.recycle();
@@ -151,7 +153,8 @@ public class MainActivity extends AppCompatActivity {
         View header = getLayoutInflater().inflate(R.layout.drawer_header, mDrawerList, false);
         headerName = header.findViewById(R.id.headerName);
         headerEmail= header.findViewById(R.id.headerEmail);
-        mDrawerList.addHeaderView(header, null, false);
+        // Header commented out until backend server is ready
+        // mDrawerList.addHeaderView(header, null, false);
 
         mDrawerList.setAdapter(adapter);
         /*End of adding title and icon*/
@@ -159,19 +162,6 @@ public class MainActivity extends AppCompatActivity {
         mActivityTitle = getTitle().toString();
         mDrawerLayout = (DrawerLayout) findViewById(R.id.drawer_layout);
         mDrawerToggle = new ActionBarDrawerToggle(this,mDrawerLayout,R.string.drawer_open,R.string.drawer_close);
-        /*{
-            public void onDrawerClosed(View view) {
-               // getActionBar().setTitle(mActivityTitle);
-                // calling onPrepareOptionsMenu() to show action bar icons
-                invalidateOptionsMenu();
-            }
-
-            public void onDrawerOpened(View drawerView) {
-               // getActionBar().setTitle(mActivityTitle);
-                // calling onPrepareOptionsMenu() to hide action bar icons
-                invalidateOptionsMenu();
-            }
-        };*/
         mDrawerToggle.setDrawerIndicatorEnabled(true);
         mDrawerLayout.setDrawerListener(mDrawerToggle);
         fragmentTransaction = getSupportFragmentManager().beginTransaction();
@@ -190,14 +180,11 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 if(isPremium){
                     String userId = sharedPreferences.getString("userId", "");
-                    //userId="1";
                     if("".equalsIgnoreCase(userId)){
                         Intent loginIntent = new Intent(getApplicationContext(), Login.class);
                         loginIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                         startActivity(loginIntent);
                     }else{
-                        //sharedPreferences.edit().remove("userId").commit();
-                        //Toast.makeText(getApplicationContext(), "Logged out successfully", Toast.LENGTH_LONG).show();
                         Intent homeIntent = new Intent(getApplicationContext(),Profile.class);
                         homeIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                         startActivity(homeIntent);
@@ -216,8 +203,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 switch (position) {
-                    case 1:
-                        //System.out.println("In Switch case statement in MainActivity");
+                    case 0:
                         fragmentTransaction = getSupportFragmentManager().beginTransaction();
                         fragmentTransaction.replace(R.id.main_container, tabFragment);
                         fragmentTransaction.commit();
@@ -225,16 +211,7 @@ public class MainActivity extends AppCompatActivity {
                         getSupportActionBar().setTitle("Home");
                         mDrawerLayout.closeDrawers();
                         break;
-                    case 2:
-                        fragmentTransaction = getSupportFragmentManager().beginTransaction();
-                        fragmentTransaction.replace(R.id.main_container, new FeaturesFragment());
-                        fragmentTransaction.commit();
-                        mSearchMenuItem.setVisible(false);
-                        mSearchView.onActionViewCollapsed();
-                        getSupportActionBar().setTitle("Online Features");
-                        mDrawerLayout.closeDrawers();
-                        break;
-                    case 3:
+                    case 1:
                         fragmentTransaction = getSupportFragmentManager().beginTransaction();
                         fragmentTransaction.replace(R.id.main_container, new AboutUsFragment());
                         fragmentTransaction.commit();
@@ -243,7 +220,7 @@ public class MainActivity extends AppCompatActivity {
                         getSupportActionBar().setTitle("About Us");
                         mDrawerLayout.closeDrawers();
                         break;
-                    case 4:
+                    case 2:
                         Intent i = new Intent(android.content.Intent.ACTION_SEND);
                         i.setType("text/plain");
                         i.putExtra(android.content.Intent.EXTRA_SUBJECT, "Don't miss to wish.");
@@ -252,7 +229,7 @@ public class MainActivity extends AppCompatActivity {
                         startActivity(Intent.createChooser(i, "Share via"));
                         mDrawerLayout.closeDrawers();
                         break;
-                    case 5:
+                    case 3:
                         fragmentTransaction = getSupportFragmentManager().beginTransaction();
                         fragmentTransaction.replace(R.id.main_container, new Import_Export());
                         fragmentTransaction.commit();
@@ -261,7 +238,7 @@ public class MainActivity extends AppCompatActivity {
                         getSupportActionBar().setTitle("Import/Export");
                         mDrawerLayout.closeDrawers();
                         break;
-                    case 6:
+                    case 4:
                         fragmentTransaction = getSupportFragmentManager().beginTransaction();
                         fragmentTransaction.replace(R.id.main_container, new settings());
                         fragmentTransaction.commit();
@@ -270,7 +247,7 @@ public class MainActivity extends AppCompatActivity {
                         getSupportActionBar().setTitle("Settings");
                         mDrawerLayout.closeDrawers();
                         break;
-                    case 7:
+                    case 5:
                         fragmentTransaction = getSupportFragmentManager().beginTransaction();
                         fragmentTransaction.replace(R.id.main_container, new HelpFragment());
                         fragmentTransaction.commit();
@@ -279,18 +256,16 @@ public class MainActivity extends AppCompatActivity {
                         getSupportActionBar().setTitle("Help");
                         mDrawerLayout.closeDrawers();
                         break;
-                    case 8:
-                        final String appPackageName = getPackageName(); // getPackageName() from Context or Activity object
+                    case 6:
+                        final String appPackageName = getPackageName();
                         try {
                             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + appPackageName)));
                         } catch (android.content.ActivityNotFoundException anfe) {
                             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + appPackageName)));
                         }
                         mDrawerLayout.closeDrawers();
-
                         break;
-                    case 9:
-                        //put code to open TryPremium fragment
+                    case 7:
                         Intent loginIntent = new Intent(getApplicationContext(), InAppBilling.class);
                         loginIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                         startActivity(loginIntent);
@@ -440,6 +415,10 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return;
             }
+            case MY_PERMISSIONS_REQUEST_POST_NOTIFICATIONS: {
+                showWelcomePopUpIfNeeded();
+                return;
+            }
         }
     }
 
@@ -451,8 +430,8 @@ public class MainActivity extends AppCompatActivity {
         mSearchView = (SearchView) MenuItemCompat.getActionView(mSearchMenuItem);
         SearchManager searchManager = (SearchManager) getSystemService(Context.SEARCH_SERVICE);
         mSearchView.setSearchableInfo(searchManager.getSearchableInfo(getComponentName()));
-        ImageView closeButton = (ImageView)mSearchView.findViewById(R.id.search_close_btn);
-        searchEditText = (EditText)mSearchView.findViewById(R.id.search_src_text);
+        ImageView closeButton = (ImageView)mSearchView.findViewById(androidx.appcompat.R.id.search_close_btn);
+        searchEditText = (EditText)mSearchView.findViewById(androidx.appcompat.R.id.search_src_text);
         //need to add in BR
         if(0==AddNewItemFlag) {
             mSearchMenuItem.setVisible(false);
@@ -507,16 +486,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (sharedPreferences.getBoolean("firstRun", true)) {
-            //checkAndGetSMSPermission();
-            //checkAndGetWriteExternalStoragePermission();
-            Intent popUpIntent = new Intent(this, Pop_up.class);
-            startActivityForResult(popUpIntent, 1);
-            //You can perform anything over here. This will call only first time
-            editor = sharedPreferences.edit();
-            editor.putBoolean("firstRun", false);
-            editor.commit();
-        }
+        showWelcomePopUpIfNeeded();
 
         //For AppRating
         int counter = sharedPreferences.getInt("counter", 0);
@@ -543,12 +513,13 @@ public class MainActivity extends AppCompatActivity {
         }
 
         String userId = sharedPreferences.getString("userId", "");
-        if("".equalsIgnoreCase(userId) & counter>3 & sharedPreferences.getBoolean("showOnlineDialog", true)){
+        // "Go Online" dialog disabled until backend server is available
+        /*if("".equalsIgnoreCase(userId) & counter>3 & sharedPreferences.getBoolean("showOnlineDialog", true)){
             showOnlineDialog();
             editor = sharedPreferences.edit();
             editor.putBoolean("showOnlineDialog", false);
             editor.commit();
-        }
+        }*/
 
         if(!"".equalsIgnoreCase(userId)){
             if(!"".equals(sharedPreferences.getString("profileName", ""))){
@@ -721,9 +692,45 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /*@Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        System.out.println("In MainActivity onRequestPermissionsResult");
-    }*/
+    private void showWelcomePopUpIfNeeded() {
+        if (sharedPreferences.getBoolean("firstRun", true)) {
+            // On Android 13+, wait until notification permission dialog is answered
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            Intent popUpIntent = new Intent(this, Pop_up.class);
+            startActivityForResult(popUpIntent, 1);
+            editor = sharedPreferences.edit();
+            editor.putBoolean("firstRun", false);
+            editor.commit();
+        }
+    }
+
+    private void checkAndRequestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.POST_NOTIFICATIONS)) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Notification Permission Needed")
+                            .setMessage("Birthday Anniversary Reminder needs notification permission so you never miss upcoming birthdays and anniversaries.")
+                            .setPositiveButton("Grant", (dialog, which) -> {
+                                ActivityCompat.requestPermissions(MainActivity.this,
+                                        new String[]{Manifest.permission.POST_NOTIFICATIONS}, MY_PERMISSIONS_REQUEST_POST_NOTIFICATIONS);
+                            })
+                            .setNegativeButton("Not Now", (dialog, which) -> {
+                                showWelcomePopUpIfNeeded();
+                            })
+                            .setOnCancelListener(dialog -> {
+                                showWelcomePopUpIfNeeded();
+                            })
+                            .show();
+                } else {
+                    ActivityCompat.requestPermissions(this,
+                            new String[]{Manifest.permission.POST_NOTIFICATIONS}, MY_PERMISSIONS_REQUEST_POST_NOTIFICATIONS);
+                }
+            }
+        }
+    }
 }

@@ -21,11 +21,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.ContactsContract;
-import android.support.v4.app.Fragment;
-import android.support.v4.app.NotificationCompat;
-import android.support.v4.app.NotificationManagerCompat;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AlertDialog;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -782,8 +782,11 @@ public class AddNewItemFragment extends Fragment {
         TaskStackBuilder taskStackBuilder = TaskStackBuilder.create(getActivity());
         taskStackBuilder.addParentStack(MoreInfoNotification.class);
         taskStackBuilder.addNextIntent(mreInfoIntent);
-        // PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(0,PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID,PendingIntent.FLAG_UPDATE_CURRENT);
+        int pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID, pendingFlags);
 
        /* NotificationCompat.Builder mBuilder =
                 (NotificationCompat.Builder) new NotificationCompat.Builder(getActivity())
@@ -818,8 +821,10 @@ public class AddNewItemFragment extends Fragment {
         }
 
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getActivity());
-        // notificationId is a unique int for each notification that you must define
-        notificationManager.notify(notiID, mBuilder.build());
+        try {
+            notificationManager.notify(notiID, mBuilder.build());
+        } catch (SecurityException ignored) {
+        }
     }
 
     @TargetApi(26)
