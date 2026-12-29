@@ -1,15 +1,22 @@
 package com.apparpaltd.abhishek.birthdayanniversaryreminder;
 
 import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 
+import androidx.core.app.NotificationCompat;
+
 import java.util.Calendar;
-import java.util.GregorianCalendar;
 
 /**
  * Created by Abhishek on 4/14/2016.
@@ -26,26 +33,154 @@ public class AlarmSchedularReciever extends BroadcastReceiver {
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "AlarmSchedularReciever");
         wl.acquire();
-        Intent intent1 = new Intent(context, TheService.class);
-        intent1.putExtra("Flag","AlarmSchedularReciever");
-        intent1.putExtra("name", intent.getStringExtra("name"));
-        intent1.putExtra("occasion",intent.getStringExtra("occasion"));
-        intent1.putExtra("contactNo",intent.getStringExtra("contactNo"));
-        intent1.putExtra("smsData",intent.getStringExtra("smsData"));
-        intent1.putExtra("sendSMSAutoFlag",intent.getStringExtra("sendSMSAutoFlag"));
-        context.startService(intent1);
-        wl.release();
+        
+        try {
+            triggerAlarm(context, intent);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        if (wl.isHeld()) {
+            wl.release();
+        }
+    }
+
+    private void triggerAlarm(Context context, Intent intent) {
+        String name = intent.getStringExtra("name");
+        String occasion = intent.getStringExtra("occasion");
+        String contactNo = intent.getStringExtra("contactNo");
+        String smsData = intent.getStringExtra("smsData");
+        String sendSMSAutoFlag = intent.getStringExtra("sendSMSAutoFlag");
+
+        if (name == null) name = "";
+        if (occasion == null) occasion = "";
+
+        DataBaseHelper db = new DataBaseHelper(context);
+        Cursor cursor = db.getConfigParamValue("CancelAllAlarm");
+        String paramValue = "No";
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                paramValue = cursor.getString(0);
+            }
+            cursor.close();
+        }
+        if ("Yes".equalsIgnoreCase(paramValue)) {
+            System.out.println("All Alarm cancelled from setting");
+            return;
+        }
+
+        Intent alarmActivityIntent = new Intent(context, AlarmAlertView.class);
+        alarmActivityIntent.putExtra("name", name);
+        alarmActivityIntent.putExtra("occasion", occasion);
+        alarmActivityIntent.putExtra("contactNo", contactNo);
+        alarmActivityIntent.putExtra("smsData", smsData);
+        alarmActivityIntent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
+        alarmActivityIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        String channelId = "alarm_channel_id";
+        NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    channelId,
+                    "Alarm Notifications",
+                    NotificationManager.IMPORTANCE_HIGH
+            );
+            channel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+            AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (alarmUri == null) {
+                alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            }
+            channel.setSound(alarmUri, audioAttributes);
+            channel.enableVibration(true);
+            if (notificationManager != null) {
+                notificationManager.createNotificationChannel(channel);
+            }
+        }
+
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+
+        PendingIntent fullScreenPendingIntent = PendingIntent.getActivity(
+                context,
+                (int) System.currentTimeMillis(),
+                alarmActivityIntent,
+                flags
+        );
+
+        Intent detailsIntent = new Intent(context, MoreInfoNotification.class);
+        detailsIntent.putExtra("name", name);
+        detailsIntent.putExtra("occasion", occasion);
+        detailsIntent.putExtra("contactNo", contactNo);
+        detailsIntent.putExtra("smsData", smsData);
+        detailsIntent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
+        detailsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        PendingIntent contentPendingIntent = PendingIntent.getActivity(
+                context,
+                (int) System.currentTimeMillis(),
+                detailsIntent,
+                flags
+        );
+
+        Uri defaultAlarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (defaultAlarmUri == null) {
+            defaultAlarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+        }
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(name + "'s " + occasion)
+                .setContentText("Hi, it's " + name + "'s " + occasion + " today!")
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setSound(defaultAlarmUri)
+                .setDefaults(NotificationCompat.DEFAULT_VIBRATE | NotificationCompat.DEFAULT_LIGHTS)
+                .setContentIntent(contentPendingIntent)
+                .setFullScreenIntent(fullScreenPendingIntent, true)
+                .setAutoCancel(true);
+
+        if (notificationManager != null) {
+            int notificationId = (name + occasion).hashCode();
+            notificationManager.notify(notificationId, builder.build());
+        }
+
+        try {
+            context.startActivity(alarmActivityIntent);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public String setAlarm(Context context, String name, String occasion,String contactNo, String smsData, int hour, int minute, int count,String sendSMSAutoFlag) {
-        Long alarmTime = new GregorianCalendar().getTimeInMillis()+20*1000;
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(System.currentTimeMillis());
+        calendar.set(Calendar.HOUR_OF_DAY, hour);
+        calendar.set(Calendar.MINUTE, minute);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+
+        if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        return setAlarmByMillis(context, name, occasion, contactNo, smsData, calendar.getTimeInMillis(), count, sendSMSAutoFlag);
+    }
+
+    public String setAlarmByMillis(Context context, String name, String occasion, String contactNo, String smsData, long triggerAtMillis, int count, String sendSMSAutoFlag) {
         alarmMgr = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
         Intent intent = new Intent(context, AlarmSchedularReciever.class);
-        intent.putExtra("name",name);
-        intent.putExtra("occasion",occasion);
-        intent.putExtra("contactNo",contactNo);
-        intent.putExtra("smsData",smsData);
-        intent.putExtra("sendSMSAutoFlag",sendSMSAutoFlag);
+        intent.putExtra("name", name);
+        intent.putExtra("occasion", occasion);
+        intent.putExtra("contactNo", contactNo);
+        intent.putExtra("smsData", smsData);
+        intent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
 
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -53,29 +188,17 @@ public class AlarmSchedularReciever extends BroadcastReceiver {
         }
         alarmIntent = PendingIntent.getBroadcast(context, count, intent, flags);
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(new GregorianCalendar().getTimeInMillis());
-        calendar.set(Calendar.HOUR_OF_DAY, hour);
-        calendar.set(Calendar.MINUTE, minute);
-        calendar.set(Calendar.SECOND, 0);
-
         if (alarmMgr != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmMgr.canScheduleExactAlarms()) {
-                alarmMgr.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
-            } else if(Build.VERSION.SDK_INT < 23){
-                if(Build.VERSION.SDK_INT >= 19){
-                    alarmMgr.setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
-                }
-                else{
-                    alarmMgr.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
-                }
-            }
-            else{
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 try {
-                    alarmMgr.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
+                    alarmMgr.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, alarmIntent);
                 } catch (SecurityException e) {
-                    alarmMgr.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
+                    alarmMgr.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, alarmIntent);
                 }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                alarmMgr.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, alarmIntent);
+            } else {
+                alarmMgr.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, alarmIntent);
             }
         }
         return "Done";

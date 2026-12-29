@@ -3,6 +3,7 @@ package com.apparpaltd.abhishek.birthdayanniversaryreminder;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.app.KeyguardManager;
 import android.app.TimePickerDialog;
 import android.content.ComponentName;
 import android.content.Context;
@@ -11,9 +12,11 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
 import android.content.res.TypedArray;
 import android.database.Cursor;
 import android.graphics.Point;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
@@ -39,6 +42,7 @@ import android.widget.Toast;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
@@ -124,6 +128,16 @@ public class AlarmAlertView extends AppCompatActivity {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             getWindow().setStatusBarColor(getResources().getColor(R.color.BarkCyan));
         }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                    | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+                    | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
         //System.out.println("In AlarmAlertView");
         context = getApplicationContext();
         textMessage=(TextView)findViewById(R.id.textAlarmMessage);
@@ -168,85 +182,7 @@ public class AlarmAlertView extends AppCompatActivity {
             muteAlarm = true;
         }
         if(!muteAlarm){
-            if("Default".equalsIgnoreCase(path)){
-                //Playing file from row folder
-                try{
-                    mMediaPlayer = MediaPlayer.create(AlarmAlertView.this, R.raw.dafaulttone);
-                    final AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                    if (audioManager.getStreamVolume(AudioManager.STREAM_RING) != 0) {
-                        mMediaPlayer.setLooping(true);
-                        mMediaPlayer.start();
-                    }
-                }catch(Exception e1){
-                    //Exception occurred while playing file from row folder
-                    //playing Default Alarm Tone
-                    alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                    if (alarmUri == null) {
-                        alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-                    }
-                    try {
-                        mMediaPlayer = new MediaPlayer();
-                        mMediaPlayer.setDataSource(this, alarmUri);
-                        final AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                        if (audioManager.getStreamVolume(AudioManager.STREAM_RING) != 0) {
-                            mMediaPlayer.setAudioStreamType(AudioManager.STREAM_RING);
-                            mMediaPlayer.setLooping(true);
-                            mMediaPlayer.prepare();
-                            mMediaPlayer.start();
-                        }
-                    } catch(Exception e) {
-                        //System.out.println("Exception :: "+e2);
-                        e.printStackTrace();
-                    }
-                }
-            }else{
-                //playing Custom Alarm tone
-                alarmUri = Uri.parse(path);
-                //System.out.println("parsed uri  :: "+alarmUri.toString());
-                try {
-                    mMediaPlayer = new MediaPlayer();
-                    mMediaPlayer.setDataSource(this, alarmUri);
-                    final AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                    if (audioManager.getStreamVolume(AudioManager.STREAM_RING) != 0) {
-                        mMediaPlayer.setAudioStreamType(AudioManager.STREAM_RING);
-                        mMediaPlayer.setLooping(true);
-                        mMediaPlayer.prepare();
-                        mMediaPlayer.start();
-                    }
-                } catch(Exception e) {
-                    //Exception occurred while playing custom Alarm Tone
-                    //playing Default Alarm Tone from raw folder
-                    try{
-                        mMediaPlayer = MediaPlayer.create(AlarmAlertView.this, R.raw.dafaulttone);
-                        final AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                        if (audioManager.getStreamVolume(AudioManager.STREAM_RING) != 0) {
-                            mMediaPlayer.setLooping(true);
-                            mMediaPlayer.start();
-                        }
-                    }catch(Exception e1){
-                        //Exception occurred while playing file from row folder
-                        //playing Default Alarm Tone
-                        alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                        if (alarmUri == null) {
-                            alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-                        }
-                        try {
-                            mMediaPlayer = new MediaPlayer();
-                            mMediaPlayer.setDataSource(this, alarmUri);
-                            final AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                            if (audioManager.getStreamVolume(AudioManager.STREAM_RING) != 0) {
-                                mMediaPlayer.setAudioStreamType(AudioManager.STREAM_RING);
-                                mMediaPlayer.setLooping(true);
-                                mMediaPlayer.prepare();
-                                mMediaPlayer.start();
-                            }
-                        } catch(Exception e2) {
-                            //System.out.println("Exception :: "+e2);
-                            e.printStackTrace();
-                        }
-                    }
-                }
-            }
+            playAlarmTone(path);
         }else{
             System.out.println("Alarm is Muted from setting");
             textMuteMessage.setVisibility(View.VISIBLE);
@@ -283,17 +219,17 @@ public class AlarmAlertView extends AppCompatActivity {
                                 // of the selected item
                                 switch (which) {
                                     case 0:
-                                        call();
+                                        performWishActionWithAd(() -> call());
                                         break;
                                     case 1:
                                         if (!"Yes".equalsIgnoreCase(sendSMSAutoFlag)) {
-                                            sms();
+                                            performWishActionWithAd(() -> sms());
                                         } else {
-                                            whatsapp();
+                                            performWishActionWithAd(() -> whatsapp());
                                         }
                                         break;
                                     case 2:
-                                        whatsapp();
+                                        performWishActionWithAd(() -> whatsapp());
                                         break;
                                 }
                                 //Toast.makeText(AlarmAlertView.this, "You Clicked : " + which, Toast.LENGTH_SHORT).show();
@@ -328,33 +264,6 @@ public class AlarmAlertView extends AppCompatActivity {
                     }
                 });
                 alert.show();
-                //Creating the instance of PopupMenu
-                /*PopupMenu popup = new PopupMenu(AlarmAlertView.this, btmWish);
-                mMediaPlayer.stop();
-                //Inflating the Popup using xml file
-                popup.getMenuInflater().inflate(R.menu.menu_alarm_alert_view, popup.getMenu());
-
-                //registering popup with OnMenuItemClickListener
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    public boolean onMenuItemClick(MenuItem item) {
-                        Toast.makeText(AlarmAlertView.this,"You Clicked : " + item.getTitle(),Toast.LENGTH_SHORT).show();
-                        return true;
-                    }
-                });
-
-                popup.show();*///showing popup menu
-
-                /*Intent intent = new Intent("com.example.abhishek.navigation_drawer.MoreInfoNotification");
-                intent.putExtra("name", name);
-                intent.putExtra("occasion", occasion);
-                intent.putExtra("contactNo", contactNo);
-                intent.putExtra("smsData", smsData);
-                intent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                //ringtone.stop();
-                mMediaPlayer.stop();
-                startActivity(intent);
-                //finish();*/
             }
         });
 
@@ -364,13 +273,7 @@ public class AlarmAlertView extends AppCompatActivity {
                 if (null!=mMediaPlayer && mMediaPlayer.isPlaying()) {
                     mMediaPlayer.stop();
                 }
-                if(!isAddFree && !isInterstitialAddPopulated && mInterstitialAd != null){
-                    mInterstitialAd.show(AlarmAlertView.this);
-                    isInterstitialAddPopulated=true;
-                    Toast.makeText(AlarmAlertView.this,"Click again to exit.",Toast.LENGTH_LONG).show();
-                }else{
-                    openHomeActivity();
-                }
+                openHomeActivity();
             }
         });
 
@@ -393,58 +296,190 @@ public class AlarmAlertView extends AppCompatActivity {
                 if (null!=mMediaPlayer && mMediaPlayer.isPlaying()) {
                     mMediaPlayer.stop();
                 }
-                showDialog(Dialog_z);
+                showSnoozeOptions();
             }
         });
     }
 
-    @Override
-    public void onBackPressed() {
-        //super.onBackPressed();
-        //System.out.println("In onBackPressed");
-        if (null!=mMediaPlayer && mMediaPlayer.isPlaying()) {
-            mMediaPlayer.stop();
-        }
-        //finish();
-        backPressCount++;
-        if(backPressCount==1){
-            Toast.makeText(AlarmAlertView.this,"Press again to exit.",Toast.LENGTH_LONG).show();
-        }else if(backPressCount==2){
-            finish();
-            //super.onBackPressed();
+    private void performWishActionWithAd(Runnable wishAction) {
+        KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        boolean isLocked = km != null && km.isKeyguardLocked();
+
+        if (!isAddFree && !isInterstitialAddPopulated && mInterstitialAd != null && !isLocked) {
+            isInterstitialAddPopulated = true;
+            mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+                @Override
+                public void onAdDismissedFullScreenContent() {
+                    mInterstitialAd = null;
+                    wishAction.run();
+                }
+
+                @Override
+                public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError adError) {
+                    mInterstitialAd = null;
+                    wishAction.run();
+                }
+            });
+            mInterstitialAd.show(AlarmAlertView.this);
+        } else {
+            wishAction.run();
         }
     }
 
-    @Override
-    protected Dialog onCreateDialog(int id){
-        if(id==Dialog_z){
-            Calendar cal = Calendar.getInstance();
-            cal.setTimeInMillis(new GregorianCalendar().getTimeInMillis());
-            hour_x = cal.get(Calendar.HOUR_OF_DAY);
-            minute_x = cal.get(Calendar.MINUTE);
-            TimePickerDialog timePickerDialog = new TimePickerDialog(AlarmAlertView.this, timePicerListner, hour_x, minute_x,false);
-            timePickerDialog.setTitle("Snooze To");
-            return timePickerDialog;
-        }
-        return  null;
+    private void showSnoozeOptions() {
+        String[] options = {"5 Minutes", "10 Minutes", "15 Minutes", "30 Minutes", "Custom Time..."};
+        AlertDialog.Builder builder = new AlertDialog.Builder(AlarmAlertView.this);
+        builder.setTitle("Snooze Alarm")
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            snoozeForMinutes(5);
+                            break;
+                        case 1:
+                            snoozeForMinutes(10);
+                            break;
+                        case 2:
+                            snoozeForMinutes(15);
+                            break;
+                        case 3:
+                            snoozeForMinutes(30);
+                            break;
+                        case 4:
+                            Calendar cal = Calendar.getInstance();
+                            TimePickerDialog timePickerDialog = new TimePickerDialog(
+                                    AlarmAlertView.this,
+                                    (view, hourOfDay, minute) -> {
+                                        Calendar target = Calendar.getInstance();
+                                        target.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                                        target.set(Calendar.MINUTE, minute);
+                                        target.set(Calendar.SECOND, 0);
+                                        target.set(Calendar.MILLISECOND, 0);
+
+                                        long now = System.currentTimeMillis();
+                                        if (target.getTimeInMillis() <= now) {
+                                            Toast.makeText(AlarmAlertView.this, "Please select future time", Toast.LENGTH_LONG).show();
+                                            showSnoozeOptions();
+                                            return;
+                                        }
+
+                                        long diffMillis = target.getTimeInMillis() - now;
+                                        long minutes = (diffMillis + 59999L) / 60000L;
+
+                                        int snoozeReqCode = (int) (System.currentTimeMillis() & 0xfffffff);
+                                        alarmSchedularReciever.setAlarmByMillis(
+                                                AlarmAlertView.this, name, occasion, contactNo, smsData,
+                                                target.getTimeInMillis(), snoozeReqCode, sendSMSAutoFlag);
+
+                                        String timeMsg = minutes == 1 ? "1 minute" : minutes + " minutes";
+                                        Toast.makeText(AlarmAlertView.this, "Alarm will ring again in " + timeMsg, Toast.LENGTH_LONG).show();
+                                        finish();
+                                    },
+                                    cal.get(Calendar.HOUR_OF_DAY),
+                                    cal.get(Calendar.MINUTE),
+                                    false
+                            );
+                            timePickerDialog.setTitle("Snooze To");
+                            timePickerDialog.show();
+                            break;
+                    }
+                });
+        builder.show();
     }
 
-    private TimePickerDialog.OnTimeSetListener timePicerListner = new TimePickerDialog.OnTimeSetListener() {
-        @Override
-        public void onTimeSet(TimePicker view, int hourOfDay, int minute) {
-            alarmHour=hourOfDay;
-            alarmMinute=minute;
-            snoozeAlarm();
-        }
-    };
+    private void snoozeForMinutes(int minutes) {
+        long triggerAtMillis = System.currentTimeMillis() + (minutes * 60L * 1000L);
+        int snoozeReqCode = (int) (System.currentTimeMillis() & 0xfffffff);
+        alarmSchedularReciever.setAlarmByMillis(
+                AlarmAlertView.this, name, occasion, contactNo, smsData,
+                triggerAtMillis, snoozeReqCode, sendSMSAutoFlag);
+        String timeMsg = minutes == 1 ? "1 minute" : minutes + " minutes";
+        Toast.makeText(AlarmAlertView.this, "Alarm will ring again in " + timeMsg, Toast.LENGTH_LONG).show();
+        finish();
+    }
 
-    public void snoozeAlarm(){
-        //System.out.println("alarmHour " + alarmHour + " alarmMinute " + alarmMinute);
-        //System.out.println("Calling alarmSchedularReciever.setAlarm method");
-        String status = alarmSchedularReciever.setAlarm(AlarmAlertView.this, name, occasion, contactNo, smsData, alarmHour, alarmMinute, noti_id, sendSMSAutoFlag);
-        if(status.equalsIgnoreCase("Done")){
-            //System.out.println("Calling finish method");
-            finish();
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (mMediaPlayer != null) {
+            try {
+                if (mMediaPlayer.isPlaying()) {
+                    mMediaPlayer.stop();
+                }
+                mMediaPlayer.release();
+            } catch (Exception e) {
+                // Ignore
+            }
+            mMediaPlayer = null;
+        }
+        name = intent.getStringExtra("name");
+        occasion = intent.getStringExtra("occasion");
+        contactNo = intent.getStringExtra("contactNo");
+        smsData = intent.getStringExtra("smsData");
+        sendSMSAutoFlag = intent.getStringExtra("sendSMSAutoFlag");
+        if (textMessage != null) {
+            textMessage.setText("Hi its " + name + "'s " + occasion + " today.Wish " + name + " a sweet " + occasion + ".");
+        }
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(name + "'s " + occasion);
+        }
+        DataBaseHelper dataBaseHelper = new DataBaseHelper(AlarmAlertView.this);
+        Cursor cursor = dataBaseHelper.getRingTonePath();
+        String path = "Default";
+        while (cursor.moveToNext()) {
+            path = cursor.getString(0);
+        }
+        cursor.close();
+        playAlarmTone(path);
+    }
+
+    private void playAlarmTone(String path) {
+        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+
+        final AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audioManager != null && audioManager.getStreamVolume(AudioManager.STREAM_RING) == 0) {
+            return;
+        }
+
+        try {
+            if (mMediaPlayer != null) {
+                mMediaPlayer.release();
+                mMediaPlayer = null;
+            }
+
+            mMediaPlayer = new MediaPlayer();
+            mMediaPlayer.setAudioStreamType(AudioManager.STREAM_RING);
+            mMediaPlayer.setAudioAttributes(audioAttributes);
+
+            if ("Default".equalsIgnoreCase(path) || path == null || path.isEmpty()) {
+                AssetFileDescriptor afd = getResources().openRawResourceFd(R.raw.dafaulttone);
+                if (afd != null) {
+                    mMediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                    afd.close();
+                } else {
+                    mMediaPlayer.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+                }
+            } else {
+                try {
+                    Uri alarmUri = Uri.parse(path);
+                    mMediaPlayer.setDataSource(this, alarmUri);
+                } catch (Exception e) {
+                    AssetFileDescriptor afd = getResources().openRawResourceFd(R.raw.dafaulttone);
+                    if (afd != null) {
+                        mMediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                        afd.close();
+                    }
+                }
+            }
+
+            mMediaPlayer.setLooping(true);
+            mMediaPlayer.prepare();
+            mMediaPlayer.start();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

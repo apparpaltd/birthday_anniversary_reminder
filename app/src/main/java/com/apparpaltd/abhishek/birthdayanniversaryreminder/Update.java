@@ -46,6 +46,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Random;
 import java.util.LinkedHashSet;
 import java.util.List;
 
@@ -545,6 +546,13 @@ public class Update extends AppCompatActivity {
                                         }
                                     }
 
+                                    if ("Yes".equalsIgnoreCase(alarmFlag)) {
+                                        Calendar calNow = Calendar.getInstance();
+                                        if (alarm_day == calNow.get(Calendar.DAY_OF_MONTH) && alarm_month == (calNow.get(Calendar.MONTH) + 1)) {
+                                            currentDayAlarmHandling(name, eventText, contactNo, SMSData, alarm_time, "No");
+                                        }
+                                    }
+
                                     Toast.makeText(Update.this, "Event updated", Toast.LENGTH_SHORT).show();
                                     Intent intent = new Intent(Update.this,MainActivity.class);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -566,6 +574,25 @@ public class Update extends AppCompatActivity {
                 onBackPressed();
             }
         });
+    }
+
+    public void currentDayAlarmHandling(String name, String occasion, String contactNo, String smsData, String time, String sendSMSAutoFlag) {
+        if (time == null || time.isEmpty()) return;
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(System.currentTimeMillis());
+        String time_arr[] = time.split(":");
+        int hour = Integer.parseInt(time_arr[0]);
+        int minute = Integer.parseInt(time_arr[1]);
+        calendar.set(Calendar.HOUR_OF_DAY, hour);
+        calendar.set(Calendar.MINUTE, minute);
+        calendar.set(Calendar.SECOND, 0);
+        long difference = System.currentTimeMillis() - calendar.getTimeInMillis();
+        if (difference <= 0) {
+            Random random = new Random();
+            int notiID = 220 + random.nextInt(1000);
+            AlarmSchedularReciever alarmSchedularReciever = new AlarmSchedularReciever();
+            alarmSchedularReciever.setAlarm(Update.this, name, occasion, contactNo, smsData, hour, minute, notiID, sendSMSAutoFlag);
+        }
     }
 
     @Override

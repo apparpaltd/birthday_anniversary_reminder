@@ -53,45 +53,7 @@ public class FcmMessagingService extends FirebaseMessagingService {
     }
 
     public void currentDayNotificationHandling(String name,String occasion,String smsStatus,String contactNo, String smsData){
-        Random random = new Random();
-        int notiID = 210 + random.nextInt(10000);
-        Intent mreInfoIntent = new Intent(getApplicationContext(), MoreInfoNotification.class);
-        mreInfoIntent.putExtra("name", name);
-        mreInfoIntent.putExtra("occasion", occasion);
-        mreInfoIntent.putExtra("smsStatus", smsStatus);
-        mreInfoIntent.putExtra("contactNo", contactNo);
-        mreInfoIntent.putExtra("smsData", smsData);
-        mreInfoIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        TaskStackBuilder taskStackBuilder = TaskStackBuilder.create(getApplicationContext());
-        taskStackBuilder.addParentStack(MoreInfoNotification.class);
-        taskStackBuilder.addNextIntent(mreInfoIntent);
-        
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            flags |= PendingIntent.FLAG_IMMUTABLE;
-        }
-        PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID, flags);
-
-        createNotificationChannel();
-        NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(getApplicationContext(), getString(R.string.channel_id))
-                .setContentTitle(name + "'s " + occasion)
-                .setContentText("Hello! Its " + name + "'s " + occasion + " today.")
-                .setDefaults(Notification.DEFAULT_SOUND)
-                .setAutoCancel(true)
-                .setContentIntent(pendingIntent);
-        if(android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP){
-            mBuilder.setSmallIcon(R.drawable.icon2);
-            mBuilder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
-            mBuilder.setColor(getResources().getColor(R.color.IconColor));
-        }else{
-            mBuilder.setSmallIcon(R.mipmap.ic_launcher);
-        }
-
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(getApplicationContext());
-        try {
-            notificationManager.notify(notiID, mBuilder.build());
-        } catch (SecurityException ignored) {
-        }
+        NotificationHelper.showEventNotification(getApplicationContext(), name, occasion, contactNo, smsData, "No", smsStatus);
     }
 
     @TargetApi(26)

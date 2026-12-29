@@ -271,60 +271,7 @@ import java.util.TimerTask;
                         .setSmallIcon(R.mipmap.ic_launcher)
                         .setContentIntent(pintent).getNotification();
                 noti.flags = Notification.FLAG_AUTO_CANCEL;*/
-        Intent mreInfoIntent = new Intent(this, MoreInfoNotification.class);
-        mreInfoIntent.putExtra("name",name);
-        mreInfoIntent.putExtra("occasion",occasion);
-        mreInfoIntent.putExtra("smsStatus",smsStatus);
-        mreInfoIntent.putExtra("contactNo",contactNo);
-        mreInfoIntent.putExtra("smsData",smsData);
-        mreInfoIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        TaskStackBuilder taskStackBuilder = TaskStackBuilder.create(this);
-        taskStackBuilder.addParentStack(MoreInfoNotification.class);
-        taskStackBuilder.addNextIntent(mreInfoIntent);
-                int pendingFlags3 = PendingIntent.FLAG_UPDATE_CURRENT;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    pendingFlags3 |= PendingIntent.FLAG_IMMUTABLE;
-                }
-                PendingIntent pendingIntent = taskStackBuilder.getPendingIntent(notiID, pendingFlags3);
-
-                /*NotificationCompat.Builder mBuilder =
-                        (NotificationCompat.Builder) new NotificationCompat.Builder(this)
-                                .setContentTitle(name + "'s " + occasion)
-                                .setContentText("Hello! Its " + name + "'s " + occasion + " today.")
-                                .setDefaults(Notification.DEFAULT_SOUND)
-                                .setAutoCancel(true)
-                                .setContentIntent(pendingIntent);
-
-                if(android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP){
-                    mBuilder.setSmallIcon(R.drawable.icon2);
-                    mBuilder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
-                    mBuilder.setColor(getResources().getColor(R.color.IconColor));
-                }else{
-                    mBuilder.setSmallIcon(R.mipmap.ic_launcher);
-                }
-                NotificationManager nmanager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                nmanager.notify(notiID, mBuilder.build());*/
-
-                createNotificationChannel();
-                NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(this,getString(R.string.channel_name))
-                                .setContentTitle(name + "'s " + occasion)
-                                .setContentText("Hello! Its " + name + "'s " + occasion + " today.")
-                                .setDefaults(Notification.DEFAULT_SOUND)
-                                .setAutoCancel(true)
-                                .setContentIntent(pendingIntent);
-
-                if(android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP){
-                    mBuilder.setSmallIcon(R.drawable.icon2);
-                    mBuilder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
-                    mBuilder.setColor(getResources().getColor(R.color.IconColor));
-                }else{
-                    mBuilder.setSmallIcon(R.mipmap.ic_launcher);
-                }
-                NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-                try {
-                    notificationManager.notify(notiID, mBuilder.build());
-                } catch (SecurityException ignored) {
-                }
+                NotificationHelper.showEventNotification(TheService.this, name, occasion, contactNo, smsData, sendSMSAutoFlag, smsStatus);
 
                 notiID++;
                 count--;
@@ -470,100 +417,87 @@ import java.util.TimerTask;
     }
 
     public void setRingingAlarm(Context context, final String name, final String occasion, final String contactNo, final String smsData, final String sendSMSAutoFlag){
-        /*MoreInfoNotification inst = MoreInfoNotification.instance();
-        inst.setAlarmText("Alarm! Wake up! Wake up!");*/
-
-        //this will sound the alarm tone
-        //this will sound the alarm once, if you wish to
-        //raise alarm in loop continuously then use MediaPlayer and setLooping(true)
-
-
-        /*if (ContextCompat.checkSelfPermission(TheService.this, Manifest.permission.SYSTEM_ALERT_WINDOW)
-                != PackageManager.PERMISSION_GRANTED) {*/
-        if(true){
-            DataBaseHelper db = new DataBaseHelper(TheService.this);
-            Cursor cursor = db.getConfigParamValue("CancelAllAlarm");
-            String paramValue="No";
-            while(cursor.moveToNext()) {
-                paramValue = cursor.getString(0);
-            }
-            if("Yes".equalsIgnoreCase(paramValue)){
-                System.out.println("All Alarm cancelled from setting");
-            }else{
-                Intent intent = new Intent(TheService.this, AlarmAlertView.class);
-                intent.putExtra("name", name);
-                intent.putExtra("occasion", occasion);
-                intent.putExtra("contactNo", contactNo);
-                intent.putExtra("smsData", smsData);
-                intent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
-            }
-        }else {
-            //System.out.println("Permission granted for SYSTEM_ALERT_WINDOW in TheService");
-            Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (alarmUri == null) {
-                alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            }
-        /*ringtone = RingtoneManager.getRingtone(context, alarmUri);
-        ringtone.play();*/
-
-            try {
-                mMediaPlayer = new MediaPlayer();
-                //mMediaPlayer.setDataSource(this, alarmUri);
-                mMediaPlayer.setDataSource(this, Uri.parse("content://media/internal/audio/media/5"));
-                final AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                if (audioManager.getStreamVolume(AudioManager.STREAM_RING) != 0) {
-                    mMediaPlayer.setAudioStreamType(AudioManager.STREAM_RING);
-                    mMediaPlayer.setLooping(true);
-                    mMediaPlayer.prepare();
-                    mMediaPlayer.start();
-                }
-            } catch(Exception e) {
-            }
-
-            AlertDialog.Builder alert_builder =  new AlertDialog.Builder(context);
-            alert_builder.setMessage("Hi its "+name+"'s "+occasion+" today").setCancelable(false)
-                    .setPositiveButton("Wish", new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            Intent intent = new Intent(TheService.this, MoreInfoNotification.class);
-                            intent.putExtra("name", name);
-                            intent.putExtra("occasion", occasion);
-                            intent.putExtra("contactNo", contactNo);
-                            intent.putExtra("smsData", smsData);
-                            intent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            //ringtone.stop();
-                            mMediaPlayer.stop();
-                            startActivity(intent);
-                        }
-                    }).setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    //ringtone.stop();
-                    mMediaPlayer.stop();
-                    dialog.cancel();
-                }
-            });
-            AlertDialog alert = alert_builder.create();
-            alert.getWindow().setType(WindowManager.LayoutParams.TYPE_SYSTEM_ALERT);
-            alert.setTitle(name + "'s " + occasion);
-            alert.show();
-            Timer stopAlarmTimer = new Timer();
-            stopAlarmTimer.schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    /*if (ringtone.isPlaying()) {
-                        ringtone.stop();
-                    }*/
-                    if (mMediaPlayer.isPlaying()) {
-                        mMediaPlayer.stop();
-                    }
-                }
-            }, 40000);
+        DataBaseHelper db = new DataBaseHelper(TheService.this);
+        Cursor cursor = db.getConfigParamValue("CancelAllAlarm");
+        String paramValue="No";
+        while(cursor.moveToNext()) {
+            paramValue = cursor.getString(0);
+        }
+        if("Yes".equalsIgnoreCase(paramValue)){
+            System.out.println("All Alarm cancelled from setting");
+            return;
         }
 
+        Intent alarmIntent = new Intent(TheService.this, AlarmAlertView.class);
+        alarmIntent.putExtra("name", name);
+        alarmIntent.putExtra("occasion", occasion);
+        alarmIntent.putExtra("contactNo", contactNo);
+        alarmIntent.putExtra("smsData", smsData);
+        alarmIntent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
+        alarmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        String channelId = "alarm_channel_id";
+        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    channelId,
+                    "Alarm Notifications",
+                    NotificationManager.IMPORTANCE_HIGH
+            );
+            channel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+            if (notificationManager != null) {
+                notificationManager.createNotificationChannel(channel);
+            }
+        }
+
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+
+        PendingIntent fullScreenPendingIntent = PendingIntent.getActivity(
+                this,
+                (int) System.currentTimeMillis(),
+                alarmIntent,
+                flags
+        );
+
+        Intent detailsIntent = new Intent(this, MoreInfoNotification.class);
+        detailsIntent.putExtra("name", name);
+        detailsIntent.putExtra("occasion", occasion);
+        detailsIntent.putExtra("contactNo", contactNo);
+        detailsIntent.putExtra("smsData", smsData);
+        detailsIntent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
+        detailsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+        PendingIntent contentPendingIntent = PendingIntent.getActivity(
+                this,
+                (int) System.currentTimeMillis(),
+                detailsIntent,
+                flags
+        );
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(name + "'s " + occasion)
+                .setContentText("Hi, it's " + name + "'s " + occasion + " today!")
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setContentIntent(contentPendingIntent)
+                .setFullScreenIntent(fullScreenPendingIntent, true)
+                .setAutoCancel(true);
+
+        if (notificationManager != null) {
+            int notificationId = (name + occasion).hashCode();
+            notificationManager.notify(notificationId, builder.build());
+        }
+
+        try {
+            startActivity(alarmIntent);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -573,6 +507,22 @@ import java.util.TimerTask;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            String channelId = "service_channel";
+            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                NotificationChannel channel = new NotificationChannel(channelId, "Reminder Service", NotificationManager.IMPORTANCE_LOW);
+                manager.createNotificationChannel(channel);
+            }
+            Notification notification = new NotificationCompat.Builder(this, channelId)
+                    .setContentTitle("Birthday Reminder")
+                    .setContentText("Processing reminder service")
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .build();
+            startForeground(1001, notification);
+        }
+        if (intent == null) return START_STICKY;
         String serviceFlag = intent.getStringExtra("Flag");
         if("SchedulerReceiver".equalsIgnoreCase(serviceFlag)) {
             System.out.println("SchedulerReceiver");

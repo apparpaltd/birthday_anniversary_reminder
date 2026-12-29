@@ -8,6 +8,8 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
@@ -179,19 +181,25 @@ public class settings extends Fragment {
                             if (previewMediaPlayer != null) {
                                 previewMediaPlayer.release();
                             }
-                            previewMediaPlayer = MediaPlayer.create(getActivity(), Uri.parse(alarmtonePath));
-                            if (previewMediaPlayer != null) {
-                                previewMediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-                                    @Override
-                                    public void onCompletion(MediaPlayer mp) {
-                                        if (btmPlayStop != null) {
-                                            btmPlayStop.setText("Play");
-                                        }
+                            AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .build();
+                            previewMediaPlayer = new MediaPlayer();
+                            previewMediaPlayer.setAudioStreamType(AudioManager.STREAM_RING);
+                            previewMediaPlayer.setAudioAttributes(audioAttributes);
+                            previewMediaPlayer.setDataSource(getActivity(), Uri.parse(alarmtonePath));
+                            previewMediaPlayer.prepare();
+                            previewMediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                                @Override
+                                public void onCompletion(MediaPlayer mp) {
+                                    if (btmPlayStop != null) {
+                                        btmPlayStop.setText("Play");
                                     }
-                                });
-                                previewMediaPlayer.start();
-                                btmPlayStop.setText("Stop");
-                            }
+                                }
+                            });
+                            previewMediaPlayer.start();
+                            btmPlayStop.setText("Stop");
                         } catch (Exception e) {
                             e.printStackTrace();
                             Toast.makeText(getActivity(), "Unable to play audio", Toast.LENGTH_SHORT).show();

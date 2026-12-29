@@ -10,6 +10,8 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.PowerManager;
 
+import androidx.core.content.ContextCompat;
+
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.Timer;
@@ -29,9 +31,13 @@ public class SchedularReciever extends BroadcastReceiver {
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SchedularReciever");
         wl.acquire();
-        Intent intent1 = new Intent(context,TheService.class);
+        Intent intent1 = new Intent(context, TheService.class);
         intent1.putExtra("Flag","SchedulerReceiver");
-        context.startService(intent1);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ContextCompat.startForegroundService(context, intent1);
+        } else {
+            context.startService(intent1);
+        }
         Timer setTrigger = new Timer();
         setTrigger.schedule(new TimerTask() {
             @Override
@@ -60,20 +66,16 @@ public class SchedularReciever extends BroadcastReceiver {
             calendar.set(Calendar.DAY_OF_MONTH,(calendar.get(Calendar.DAY_OF_MONTH)+1));
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmMgr != null && !alarmMgr.canScheduleExactAlarms()) {
-            alarmMgr.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
-        } else if(Build.VERSION.SDK_INT < 23){
-            if(Build.VERSION.SDK_INT >= 19){
+        if (alarmMgr != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                try {
+                    alarmMgr.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
+                } catch (SecurityException e) {
+                    alarmMgr.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 alarmMgr.setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
-            }
-            else{
-                alarmMgr.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
-            }
-        }
-        else{
-            try {
-                alarmMgr.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
-            } catch (SecurityException e) {
+            } else {
                 alarmMgr.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), alarmIntent);
             }
         }
