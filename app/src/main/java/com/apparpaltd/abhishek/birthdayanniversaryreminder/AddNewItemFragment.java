@@ -495,14 +495,14 @@ public class AddNewItemFragment extends Fragment {
                                         Calendar calendar = Calendar.getInstance();
                                         calendar.setTimeInMillis(new GregorianCalendar().getTimeInMillis());
                                         //System.out.println("For birthday "+birth_day+":"+calendar.get(Calendar.DAY_OF_MONTH)+"|"+birth_month+":"+(calendar.get(Calendar.MONTH)+1));
-                                        if(birth_day==calendar.get(Calendar.DAY_OF_MONTH) && birth_month==(calendar.get(Calendar.MONTH)+1)){
-                                            //System.out.println("Calling currentDayNotificationHandling");
-                                            //currentDayNotificationHandling(name, rdBtm.getText().toString(),"No",contactNo,SMSData);
-                                            currentDayNotificationHandling(name, eventText,"No",contactNo,SMSData);
+                                        boolean isAlarmForToday = "Yes".equalsIgnoreCase(alarmFlag) && alarm_day == calendar.get(Calendar.DAY_OF_MONTH) && alarm_month == (calendar.get(Calendar.MONTH) + 1);
+                                        if (birth_day == calendar.get(Calendar.DAY_OF_MONTH) && birth_month == (calendar.get(Calendar.MONTH) + 1)) {
+                                            if (!isAlarmForToday) {
+                                                currentDayNotificationHandling(name, eventText, "No", contactNo, SMSData);
+                                            }
                                         }
-                                        if(alarm_day==calendar.get(Calendar.DAY_OF_MONTH) && alarm_month==(calendar.get(Calendar.MONTH)+1)){
-                                            //currentDayAlarmHandling(name,rdBtm.getText().toString(),contactNo,SMSData,alarm_time,"No");
-                                            currentDayAlarmHandling(name,eventText,contactNo,SMSData,alarm_time,"No");
+                                        if (isAlarmForToday) {
+                                            currentDayAlarmHandling(name, eventText, contactNo, SMSData, alarm_time, "No");
                                         }
 
                                         String userId = mSharedPreferences.getString("userId", null);

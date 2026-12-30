@@ -19,6 +19,9 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -83,12 +86,29 @@ public class Update extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_update);
 
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle("Update");
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.BarkCyan));
+            getWindow().setNavigationBarColor(ContextCompat.getColor(this, android.R.color.black));
+        }
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (windowInsetsController != null) {
+            windowInsetsController.setAppearanceLightStatusBars(false);
+        }
+
         sharedPreferences = getSharedPreferences("com.apparpaltd.abhishek.birthdayanniversaryreminder", MODE_PRIVATE);
         mAdView = (AdView) findViewById(R.id.adViewUpdate);
 
         mAdView.setAdListener(new AdListener() {
-
-
             @Override
             public void onAdLoaded() {
                 mAdView.setVisibility(View.VISIBLE);
@@ -100,7 +120,6 @@ public class Update extends AppCompatActivity {
                 mAdView.setVisibility(View.GONE);
                 System.out.println("Inside onAdFailedToLoad");
             }
-
         });
 
         Boolean isAddFree = sharedPreferences.getBoolean("isAddFree", false);
@@ -111,12 +130,6 @@ public class Update extends AppCompatActivity {
             AdRequest adRequest = new AdRequest.Builder()
                     .build();
             mAdView.loadAd(adRequest);
-        }
-
-        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP){
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            getWindow().setStatusBarColor(getResources().getColor(R.color.BarkCyan));
-            //getSupportActionBar().setElevation(0);
         }
         rdBtmBday = (RadioButton)findViewById(R.id.rdbtmbday);
         rdBtmAniversary = (RadioButton)findViewById(R.id.rdbtmaniversary);

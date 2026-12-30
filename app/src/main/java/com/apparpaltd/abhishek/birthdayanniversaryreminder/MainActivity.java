@@ -21,7 +21,10 @@ import androidx.core.view.MenuItemCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.ActionBar;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.appcompat.widget.SearchView;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -106,12 +109,22 @@ public class MainActivity extends AppCompatActivity {
             mAdView.loadAd(adRequest);
         }
 
-        //Removing elevation between action bar and tab bar and setting status bar color
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
 
         if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            getWindow().setStatusBarColor(getResources().getColor(R.color.BarkCyan));
-            getSupportActionBar().setElevation(0);
+            getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.BarkCyan));
+            getWindow().setNavigationBarColor(ContextCompat.getColor(this, android.R.color.black));
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setElevation(0);
+            }
+        }
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (windowInsetsController != null) {
+            windowInsetsController.setAppearanceLightStatusBars(false);
         }
 
         //Calling scheduler receiver for start the scheduler
@@ -125,12 +138,7 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = getIntent();
         AddNewItemFlag = intent.getIntExtra("AddNewItemFlag", 1);
         eventMsg = intent.getStringExtra("eventMsg");
-        //sharedPreferences = getSharedPreferences("com.apparpaltd.abhishek.birthdayanniversaryreminder", MODE_PRIVATE);
 
-        //Enabling back button to create humburger
-        ActionBar actionBar = getSupportActionBar();
-        actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setHomeButtonEnabled(true);
         /*Starting of adding title and icon*/
         menuItems = getResources().getStringArray(R.array.menu_array);
         menuIcons = getResources().obtainTypedArray(R.array.menu_icon_array);
@@ -153,26 +161,32 @@ public class MainActivity extends AppCompatActivity {
         View header = getLayoutInflater().inflate(R.layout.drawer_header, mDrawerList, false);
         headerName = header.findViewById(R.id.headerName);
         headerEmail= header.findViewById(R.id.headerEmail);
-        // Header commented out until backend server is ready
-        // mDrawerList.addHeaderView(header, null, false);
 
         mDrawerList.setAdapter(adapter);
         /*End of adding title and icon*/
 
         mActivityTitle = getTitle().toString();
         mDrawerLayout = (DrawerLayout) findViewById(R.id.drawer_layout);
-        mDrawerToggle = new ActionBarDrawerToggle(this,mDrawerLayout,R.string.drawer_open,R.string.drawer_close);
+        mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout, toolbar, R.string.drawer_open, R.string.drawer_close);
         mDrawerToggle.setDrawerIndicatorEnabled(true);
-        mDrawerLayout.setDrawerListener(mDrawerToggle);
-        fragmentTransaction = getSupportFragmentManager().beginTransaction();
-        if(0==AddNewItemFlag) {
-            tabFragment = new TabFragment(0);
+        mDrawerLayout.addDrawerListener(mDrawerToggle);
+        mDrawerToggle.syncState();
+
+        if (savedInstanceState == null) {
+            fragmentTransaction = getSupportFragmentManager().beginTransaction();
+            if(0==AddNewItemFlag) {
+                tabFragment = new TabFragment(0);
+            }else{
+                tabFragment = new TabFragment();
+            }
             fragmentTransaction.add(R.id.main_container, tabFragment);
-        }else{
-            fragmentTransaction.add(R.id.main_container, tabFragment);
+            fragmentTransaction.commit();
+        } else {
+            tabFragment = (TabFragment) getSupportFragmentManager().findFragmentById(R.id.main_container);
         }
-        getSupportActionBar().setTitle("Home");
-        fragmentTransaction.commit();
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Home");
+        }
 
         /*listener of header list started*/
         header.setOnClickListener(new View.OnClickListener() {

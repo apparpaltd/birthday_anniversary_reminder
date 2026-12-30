@@ -17,6 +17,7 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.BitmapFactory;
 import android.media.AudioManager;
+import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
@@ -428,15 +429,40 @@ import java.util.TimerTask;
             return;
         }
 
+        int notificationId = (name + occasion).hashCode();
+
         Intent alarmIntent = new Intent(TheService.this, AlarmAlertView.class);
         alarmIntent.putExtra("name", name);
         alarmIntent.putExtra("occasion", occasion);
         alarmIntent.putExtra("contactNo", contactNo);
         alarmIntent.putExtra("smsData", smsData);
         alarmIntent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
+        alarmIntent.putExtra("notificationId", notificationId);
         alarmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
-        String channelId = "alarm_channel_id";
+        String ringtonePath = null;
+        Cursor ringtoneCursor = db.getRingTonePath();
+        if (ringtoneCursor != null) {
+            if (ringtoneCursor.moveToNext()) {
+                ringtonePath = ringtoneCursor.getString(0);
+            }
+            ringtoneCursor.close();
+        }
+
+        Uri alarmUri = null;
+        if (ringtonePath != null && !ringtonePath.isEmpty() && !"Default".equalsIgnoreCase(ringtonePath)) {
+            try {
+                alarmUri = Uri.parse(ringtonePath);
+            } catch (Exception ignored) {}
+        }
+        if (alarmUri == null) {
+            alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (alarmUri == null) {
+                alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            }
+        }
+
+        String channelId = "alarm_channel_v4";
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -446,6 +472,8 @@ import java.util.TimerTask;
                     NotificationManager.IMPORTANCE_HIGH
             );
             channel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+            channel.setSound(null, null);
+            channel.enableVibration(true);
             if (notificationManager != null) {
                 notificationManager.createNotificationChannel(channel);
             }
@@ -484,12 +512,12 @@ import java.util.TimerTask;
                 .setContentText("Hi, it's " + name + "'s " + occasion + " today!")
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setDefaults(NotificationCompat.DEFAULT_VIBRATE | NotificationCompat.DEFAULT_LIGHTS)
                 .setContentIntent(contentPendingIntent)
                 .setFullScreenIntent(fullScreenPendingIntent, true)
                 .setAutoCancel(true);
 
         if (notificationManager != null) {
-            int notificationId = (name + occasion).hashCode();
             notificationManager.notify(notificationId, builder.build());
         }
 

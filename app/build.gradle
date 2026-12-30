@@ -10,7 +10,7 @@ android {
         applicationId "com.apparpaltd.abhishek.birthdayanniversaryreminder"
         minSdk 21
         targetSdk 36
-        versionCode 18
+        versionCode 19
         versionName "7.0"
     }
 

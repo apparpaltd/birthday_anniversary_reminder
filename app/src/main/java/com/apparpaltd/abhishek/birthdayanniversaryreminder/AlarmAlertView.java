@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.KeyguardManager;
+import android.app.NotificationManager;
 import android.app.TimePickerDialog;
 import android.content.ComponentName;
 import android.content.Context;
@@ -24,10 +25,15 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.provider.Telephony;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.Display;
@@ -80,6 +86,28 @@ public class AlarmAlertView extends AppCompatActivity {
     Boolean isAddFree;
     private InterstitialAd mInterstitialAd;
 
+    int notificationId = -1;
+
+    public void stopRingtoneAndDismiss() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            if (notificationId != -1) {
+                nm.cancel(notificationId);
+            } else {
+                nm.cancelAll();
+            }
+        }
+        if (mMediaPlayer != null) {
+            try {
+                if (mMediaPlayer.isPlaying()) {
+                    mMediaPlayer.stop();
+                }
+                mMediaPlayer.release();
+            } catch (Exception ignored) {}
+            mMediaPlayer = null;
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -124,9 +152,19 @@ public class AlarmAlertView extends AppCompatActivity {
             mAdView.loadAd(adRequest);
         }
 
-        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP){
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            getWindow().setStatusBarColor(getResources().getColor(R.color.BarkCyan));
+            getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.BarkCyan));
+            getWindow().setNavigationBarColor(ContextCompat.getColor(this, android.R.color.black));
+        }
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (windowInsetsController != null) {
+            windowInsetsController.setAppearanceLightStatusBars(false);
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -138,6 +176,14 @@ public class AlarmAlertView extends AppCompatActivity {
                     | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
                     | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                stopRingtoneAndDismiss();
+                finish();
+            }
+        });
+
         //System.out.println("In AlarmAlertView");
         context = getApplicationContext();
         textMessage=(TextView)findViewById(R.id.textAlarmMessage);
@@ -158,8 +204,11 @@ public class AlarmAlertView extends AppCompatActivity {
         contactNo = extras.getStringExtra("contactNo");
         smsData = extras.getStringExtra("smsData");
         sendSMSAutoFlag = extras.getStringExtra("sendSMSAutoFlag");
+        notificationId = extras.getIntExtra("notificationId", -1);
         textMessage.setText("Hi its " + name + "'s " + occasion + " today.Wish " + name + " a sweet " + occasion + ".");
-        getSupportActionBar().setTitle(name + "'s " + occasion);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(name + "'s " + occasion);
+        }
         DataBaseHelper dataBaseHelper = new DataBaseHelper(AlarmAlertView.this);
         Cursor cursor = dataBaseHelper.getRingTonePath();
         String path = "Default";
@@ -192,10 +241,7 @@ public class AlarmAlertView extends AppCompatActivity {
         btmWish.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
-                if (null!=mMediaPlayer && mMediaPlayer.isPlaying()) {
-                    mMediaPlayer.stop();
-                }
+                stopRingtoneAndDismiss();
                 menuItems = getResources().getStringArray(R.array.popup_menu);
                 menuIcons = getResources().obtainTypedArray(R.array.popup_icon_array);
                 navDrawerItems = new ArrayList<MenuItemDto>();
@@ -270,9 +316,7 @@ public class AlarmAlertView extends AppCompatActivity {
         btmCancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (null!=mMediaPlayer && mMediaPlayer.isPlaying()) {
-                    mMediaPlayer.stop();
-                }
+                stopRingtoneAndDismiss();
                 openHomeActivity();
             }
         });
@@ -281,21 +325,14 @@ public class AlarmAlertView extends AppCompatActivity {
         stopAlarmTimer.schedule(new TimerTask() {
             @Override
             public void run() {
-                    /*if (ringtone.isPlaying()) {
-                        ringtone.stop();
-                    }*/
-                if (null!=mMediaPlayer && mMediaPlayer.isPlaying()) {
-                    mMediaPlayer.stop();
-                }
+                stopRingtoneAndDismiss();
             }
         }, 40000);
 
         btmSnooze.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (null!=mMediaPlayer && mMediaPlayer.isPlaying()) {
-                    mMediaPlayer.stop();
-                }
+                stopRingtoneAndDismiss();
                 showSnoozeOptions();
             }
         });
@@ -714,5 +751,11 @@ public class AlarmAlertView extends AppCompatActivity {
         SharedPreferences.Editor editor = sharedPreferences.edit();
         editor.putBoolean("rateApp", false);
         editor.commit();
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        stopRingtoneAndDismiss();
+        super.onUserLeaveHint();
     }
 }

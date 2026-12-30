@@ -33,11 +33,19 @@ public class AlarmSchedularReciever extends BroadcastReceiver {
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "AlarmSchedularReciever");
         wl.acquire();
-        
-        try {
-            triggerAlarm(context, intent);
-        } catch (Exception e) {
-            e.printStackTrace();
+
+        Intent intent1 = new Intent(context, TheService.class);
+        intent1.putExtra("Flag", "AlarmSchedularReciever");
+        intent1.putExtra("name", intent.getStringExtra("name"));
+        intent1.putExtra("occasion", intent.getStringExtra("occasion"));
+        intent1.putExtra("contactNo", intent.getStringExtra("contactNo"));
+        intent1.putExtra("smsData", intent.getStringExtra("smsData"));
+        intent1.putExtra("sendSMSAutoFlag", intent.getStringExtra("sendSMSAutoFlag"));
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(intent1);
+        } else {
+            context.startService(intent1);
         }
 
         if (wl.isHeld()) {
@@ -69,15 +77,40 @@ public class AlarmSchedularReciever extends BroadcastReceiver {
             return;
         }
 
+        int notificationId = (name + occasion).hashCode();
+
         Intent alarmActivityIntent = new Intent(context, AlarmAlertView.class);
         alarmActivityIntent.putExtra("name", name);
         alarmActivityIntent.putExtra("occasion", occasion);
         alarmActivityIntent.putExtra("contactNo", contactNo);
         alarmActivityIntent.putExtra("smsData", smsData);
         alarmActivityIntent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
+        alarmActivityIntent.putExtra("notificationId", notificationId);
         alarmActivityIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
-        String channelId = "alarm_channel_id";
+        String ringtonePath = null;
+        Cursor ringtoneCursor = db.getRingTonePath();
+        if (ringtoneCursor != null) {
+            if (ringtoneCursor.moveToNext()) {
+                ringtonePath = ringtoneCursor.getString(0);
+            }
+            ringtoneCursor.close();
+        }
+
+        Uri alarmUri = null;
+        if (ringtonePath != null && !ringtonePath.isEmpty() && !"Default".equalsIgnoreCase(ringtonePath)) {
+            try {
+                alarmUri = Uri.parse(ringtonePath);
+            } catch (Exception ignored) {}
+        }
+        if (alarmUri == null) {
+            alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (alarmUri == null) {
+                alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            }
+        }
+
+        String channelId = "alarm_channel_v4";
         NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -87,15 +120,7 @@ public class AlarmSchedularReciever extends BroadcastReceiver {
                     NotificationManager.IMPORTANCE_HIGH
             );
             channel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
-            AudioAttributes audioAttributes = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-            Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (alarmUri == null) {
-                alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            }
-            channel.setSound(alarmUri, audioAttributes);
+            channel.setSound(null, null);
             channel.enableVibration(true);
             if (notificationManager != null) {
                 notificationManager.createNotificationChannel(channel);
@@ -129,25 +154,18 @@ public class AlarmSchedularReciever extends BroadcastReceiver {
                 flags
         );
 
-        Uri defaultAlarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        if (defaultAlarmUri == null) {
-            defaultAlarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-        }
-
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(name + "'s " + occasion)
                 .setContentText("Hi, it's " + name + "'s " + occasion + " today!")
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setSound(defaultAlarmUri)
                 .setDefaults(NotificationCompat.DEFAULT_VIBRATE | NotificationCompat.DEFAULT_LIGHTS)
                 .setContentIntent(contentPendingIntent)
                 .setFullScreenIntent(fullScreenPendingIntent, true)
                 .setAutoCancel(true);
 
         if (notificationManager != null) {
-            int notificationId = (name + occasion).hashCode();
             notificationManager.notify(notificationId, builder.build());
         }
 

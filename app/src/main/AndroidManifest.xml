@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -36,7 +38,8 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="unspecified" >
+            android:screenOrientation="unspecified"
+            android:theme="@style/AppTheme.NoActionBar" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -61,7 +64,8 @@
             android:label="Update"
             android:parentActivityName=".MainActivity"
             android:exported="false"
-            android:screenOrientation="unspecified" >
+            android:screenOrientation="unspecified"
+            android:theme="@style/AppTheme.NoActionBar" >
             <intent-filter>
                 <action android:name="com.example.abhishek.navigation_drawer.Update" />
 
@@ -72,7 +76,8 @@
             android:name=".MoreInfoNotification"
             android:label="Wish"
             android:exported="false"
-            android:screenOrientation="unspecified" >
+            android:screenOrientation="unspecified"
+            android:theme="@style/AppTheme.NoActionBar" >
             <intent-filter>
                 <action android:name="com.example.abhishek.navigation_drawer.MoreInfoNotification" />
 
@@ -86,7 +91,8 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:launchMode="singleInstance"
-            android:screenOrientation="unspecified">
+            android:screenOrientation="unspecified"
+            android:theme="@style/AppTheme.NoActionBar" >
             <intent-filter>
                 <action android:name="com.apparpaltd.abhishek.birthdayanniversaryreminder.AlarmAlertView" />
 
@@ -117,7 +123,12 @@
 
         <service
             android:name=".TheService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Scheduled reminder processor" />
+        </service>
 
         <service
             android:name=".BackgroundService"
