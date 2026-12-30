@@ -112,7 +112,8 @@ public class InAppBilling extends AppCompatActivity implements PurchasesUpdatedL
 
         mBillingClient.queryProductDetailsAsync(
                 queryProductDetailsParams,
-                (billingResult, productDetailsList) -> {
+                (billingResult, queryProductDetailsResult) -> {
+                    List<ProductDetails> productDetailsList = queryProductDetailsResult.getProductDetailsList();
                     if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && !productDetailsList.isEmpty()) {
                         ProductDetails productDetails = productDetailsList.get(0);
                         BillingFlowParams billingFlowParams = BillingFlowParams.newBuilder()

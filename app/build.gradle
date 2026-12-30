@@ -9,8 +9,8 @@ android {
     defaultConfig {
         applicationId "com.apparpaltd.abhishek.birthdayanniversaryreminder"
         minSdk 21
-        targetSdk 34
-        versionCode 17
+        targetSdk 36
+        versionCode 18
         versionName "7.0"
     }
 
@@ -44,7 +44,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics'
 
     implementation 'com.loopj.android:android-async-http:1.4.11'
-    implementation 'com.android.billingclient:billing:7.0.0'
+    implementation 'com.android.billingclient:billing:8.0.0'
 
     testImplementation 'junit:junit:4.13.2'
 }
