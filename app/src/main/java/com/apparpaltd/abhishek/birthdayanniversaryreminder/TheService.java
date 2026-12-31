@@ -598,9 +598,11 @@ import java.util.TimerTask;
                 //Toast.makeText(TheService.this,serviceFlag+"|"+name+"|"+occasion,Toast.LENGTH_LONG).show();
                 setRingingAlarm(TheService.this,name,occasion,contactNo,smsData,sendSMSAutoFlag);
                 stopSelf(startId);
+            } else {
+                stopSelf(startId);
             }
         }
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
     /*public void importFromContacts(){
