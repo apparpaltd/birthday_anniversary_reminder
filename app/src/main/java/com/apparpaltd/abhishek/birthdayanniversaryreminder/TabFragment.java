@@ -61,17 +61,13 @@ public class TabFragment extends Fragment {
          *Set an Adapter for the View Pager
          */
 
+        final MyAdapter adapter = new MyAdapter(getChildFragmentManager());
+        viewPager.setAdapter(adapter);
+
         if(savedInstanceState != null){
             currentItem = savedInstanceState.getInt("currentItem");
-            //System.out.println("savedInstanceState not null and currentItem = "+currentItem);
-            viewPager.setCurrentItem(currentItem);
         }
-        else {
-            final MyAdapter adapter = new MyAdapter(getChildFragmentManager());
-            viewPager.setAdapter(adapter);
-            viewPager.setCurrentItem(currentItem);
-            //System.out.println("viewPager : " + viewPager + " adapter : " + adapter + " Current Item = " + viewPager.getCurrentItem());
-        }
+        viewPager.setCurrentItem(currentItem);
 
         //need to add in BR
         try{

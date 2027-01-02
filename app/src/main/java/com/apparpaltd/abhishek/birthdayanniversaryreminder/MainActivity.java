@@ -73,6 +73,8 @@ public class MainActivity extends AppCompatActivity {
 
     //for adds
     private AdView mAdView;
+    private boolean isAddFree = false;
+    private boolean isPremium = true;
     private Button btnFullscreenAd;
     TabFragment tabFragment;
 
@@ -89,25 +91,22 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onAdLoaded() {
-                mAdView.setVisibility(View.VISIBLE);
+                if (mAdView != null) {
+                    mAdView.setVisibility(View.VISIBLE);
+                }
             }
 
             @Override
             public void onAdFailedToLoad(@NonNull LoadAdError adError) {
-                mAdView.setVisibility(View.GONE);
+                // Log ad load status for debugging
+                System.out.println("AdMob Banner Ad failed to load: " + adError.getMessage());
             }
 
         });
 
-        Boolean isAddFree = sharedPreferences.getBoolean("isAddFree", false);
-        Boolean isPremium = sharedPreferences.getBoolean("isPremium", true);
-        if(isAddFree){
-            System.out.println("AddRemove MainActivity, Add not showing. isAddFree : "+isAddFree+" | isPremium : "+isPremium);
-        }else{
-            AdRequest adRequest = new AdRequest.Builder()
-                    .build();
-            mAdView.loadAd(adRequest);
-        }
+        isAddFree = sharedPreferences.getBoolean("isAddFree", false);
+        isPremium = sharedPreferences.getBoolean("isPremium", true);
+        loadBannerAd();
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -497,9 +496,23 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    private void loadBannerAd() {
+        if (sharedPreferences != null && mAdView != null) {
+            boolean addFree = sharedPreferences.getBoolean("isAddFree", false);
+            if (!addFree) {
+                AdRequest adRequest = new AdRequest.Builder().build();
+                mAdView.loadAd(adRequest);
+            }
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        if (mAdView != null) {
+            mAdView.resume();
+            loadBannerAd();
+        }
         showWelcomePopUpIfNeeded();
 
         //For AppRating
@@ -746,5 +759,21 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }
+    }
+
+    @Override
+    protected void onPause() {
+        if (mAdView != null) {
+            mAdView.pause();
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (mAdView != null) {
+            mAdView.destroy();
+        }
+        super.onDestroy();
     }
 }
