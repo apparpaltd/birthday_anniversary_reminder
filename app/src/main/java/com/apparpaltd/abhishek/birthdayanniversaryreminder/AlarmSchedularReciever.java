@@ -31,25 +31,26 @@ public class AlarmSchedularReciever extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-        PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "AlarmSchedularReciever");
-        wl.acquire();
+        PowerManager.WakeLock wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "birthdayreminder:AlarmSchedularReciever");
+        wl.acquire(10_000L);
+        try {
+            Intent intent1 = new Intent(context, TheService.class);
+            intent1.putExtra("Flag", "AlarmSchedularReciever");
+            intent1.putExtra("name", intent.getStringExtra("name"));
+            intent1.putExtra("occasion", intent.getStringExtra("occasion"));
+            intent1.putExtra("contactNo", intent.getStringExtra("contactNo"));
+            intent1.putExtra("smsData", intent.getStringExtra("smsData"));
+            intent1.putExtra("sendSMSAutoFlag", intent.getStringExtra("sendSMSAutoFlag"));
 
-        Intent intent1 = new Intent(context, TheService.class);
-        intent1.putExtra("Flag", "AlarmSchedularReciever");
-        intent1.putExtra("name", intent.getStringExtra("name"));
-        intent1.putExtra("occasion", intent.getStringExtra("occasion"));
-        intent1.putExtra("contactNo", intent.getStringExtra("contactNo"));
-        intent1.putExtra("smsData", intent.getStringExtra("smsData"));
-        intent1.putExtra("sendSMSAutoFlag", intent.getStringExtra("sendSMSAutoFlag"));
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.startForegroundService(intent1);
-        } else {
-            context.startService(intent1);
-        }
-
-        if (wl.isHeld()) {
-            wl.release();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent1);
+            } else {
+                context.startService(intent1);
+            }
+        } finally {
+            if (wl.isHeld()) {
+                wl.release();
+            }
         }
     }
 

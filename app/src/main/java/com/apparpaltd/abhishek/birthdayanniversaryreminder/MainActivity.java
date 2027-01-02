@@ -98,7 +98,9 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onAdFailedToLoad(@NonNull LoadAdError adError) {
-                // Log ad load status for debugging
+                if (mAdView != null) {
+                    mAdView.setVisibility(View.GONE);
+                }
                 System.out.println("AdMob Banner Ad failed to load: " + adError.getMessage());
             }
 
@@ -511,7 +513,6 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         if (mAdView != null) {
             mAdView.resume();
-            loadBannerAd();
         }
         showWelcomePopUpIfNeeded();
 

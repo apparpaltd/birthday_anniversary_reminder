@@ -14,6 +14,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.database.Cursor;
 import android.graphics.BitmapFactory;
 import android.media.AudioManager;
@@ -421,12 +422,26 @@ import java.util.TimerTask;
         DataBaseHelper db = new DataBaseHelper(TheService.this);
         Cursor cursor = db.getConfigParamValue("CancelAllAlarm");
         String paramValue="No";
-        while(cursor.moveToNext()) {
-            paramValue = cursor.getString(0);
+        if (cursor != null) {
+            while(cursor.moveToNext()) {
+                paramValue = cursor.getString(0);
+            }
+            cursor.close();
         }
         if("Yes".equalsIgnoreCase(paramValue)){
             System.out.println("All Alarm cancelled from setting");
             return;
+        }
+
+        boolean muteAlarm = false;
+        Cursor muteCursor = db.getConfigParamValue("MuteAllAlarm");
+        if (muteCursor != null) {
+            while (muteCursor.moveToNext()) {
+                if ("Yes".equalsIgnoreCase(muteCursor.getString(0))) {
+                    muteAlarm = true;
+                }
+            }
+            muteCursor.close();
         }
 
         int notificationId = (name + occasion).hashCode();
@@ -456,13 +471,10 @@ import java.util.TimerTask;
             } catch (Exception ignored) {}
         }
         if (alarmUri == null) {
-            alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (alarmUri == null) {
-                alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            }
+            alarmUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.dafaulttone);
         }
 
-        String channelId = "alarm_channel_v4";
+        String channelId = "alarm_channel_v5";
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -472,7 +484,11 @@ import java.util.TimerTask;
                     NotificationManager.IMPORTANCE_HIGH
             );
             channel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
-            channel.setSound(null, null);
+            AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            channel.setSound(alarmUri, audioAttributes);
             channel.enableVibration(true);
             if (notificationManager != null) {
                 notificationManager.createNotificationChannel(channel);
@@ -486,23 +502,15 @@ import java.util.TimerTask;
 
         PendingIntent fullScreenPendingIntent = PendingIntent.getActivity(
                 this,
-                (int) System.currentTimeMillis(),
+                notificationId,
                 alarmIntent,
                 flags
         );
 
-        Intent detailsIntent = new Intent(this, MoreInfoNotification.class);
-        detailsIntent.putExtra("name", name);
-        detailsIntent.putExtra("occasion", occasion);
-        detailsIntent.putExtra("contactNo", contactNo);
-        detailsIntent.putExtra("smsData", smsData);
-        detailsIntent.putExtra("sendSMSAutoFlag", sendSMSAutoFlag);
-        detailsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-
         PendingIntent contentPendingIntent = PendingIntent.getActivity(
                 this,
-                (int) System.currentTimeMillis(),
-                detailsIntent,
+                notificationId ^ 0x40000000,
+                alarmIntent,
                 flags
         );
 
@@ -512,19 +520,27 @@ import java.util.TimerTask;
                 .setContentText("Hi, it's " + name + "'s " + occasion + " today!")
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setDefaults(NotificationCompat.DEFAULT_VIBRATE | NotificationCompat.DEFAULT_LIGHTS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setContentIntent(contentPendingIntent)
                 .setFullScreenIntent(fullScreenPendingIntent, true)
                 .setAutoCancel(true);
 
-        if (notificationManager != null) {
-            notificationManager.notify(notificationId, builder.build());
+        if (muteAlarm) {
+            builder.setSilent(true);
+        } else {
+            builder.setDefaults(NotificationCompat.DEFAULT_VIBRATE | NotificationCompat.DEFAULT_LIGHTS);
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                builder.setSound(alarmUri);
+            }
         }
 
-        try {
-            startActivity(alarmIntent);
-        } catch (Exception e) {
-            e.printStackTrace();
+        Notification alarmNotification = builder.build();
+        if (!muteAlarm) {
+            alarmNotification.flags |= Notification.FLAG_INSISTENT;
+        }
+
+        if (notificationManager != null) {
+            notificationManager.notify(notificationId, alarmNotification);
         }
     }
 
@@ -548,7 +564,11 @@ import java.util.TimerTask;
                     .setSmallIcon(R.mipmap.ic_launcher)
                     .setPriority(NotificationCompat.PRIORITY_LOW)
                     .build();
-            startForeground(1001, notification);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(1001, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE);
+            } else {
+                startForeground(1001, notification);
+            }
         }
         if (intent == null) return START_STICKY;
         String serviceFlag = intent.getStringExtra("Flag");

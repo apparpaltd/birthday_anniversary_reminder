@@ -230,6 +230,12 @@ public class AlarmAlertView extends AppCompatActivity {
             System.out.println("All Alarm Muted from setting");
             muteAlarm = true;
         }
+        if (notificationId != -1) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.cancel(notificationId);
+            }
+        }
         if(!muteAlarm){
             playAlarmTone(path);
         }else{
@@ -454,6 +460,13 @@ public class AlarmAlertView extends AppCompatActivity {
         contactNo = intent.getStringExtra("contactNo");
         smsData = intent.getStringExtra("smsData");
         sendSMSAutoFlag = intent.getStringExtra("sendSMSAutoFlag");
+        notificationId = intent.getIntExtra("notificationId", -1);
+        if (notificationId != -1) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.cancel(notificationId);
+            }
+        }
         if (textMessage != null) {
             textMessage.setText("Hi its " + name + "'s " + occasion + " today.Wish " + name + " a sweet " + occasion + ".");
         }
@@ -467,7 +480,19 @@ public class AlarmAlertView extends AppCompatActivity {
             path = cursor.getString(0);
         }
         cursor.close();
-        playAlarmTone(path);
+        Cursor muteCursor = dataBaseHelper.getConfigParamValue("MuteAllAlarm");
+        boolean muteAlarm = false;
+        if (muteCursor != null) {
+            while (muteCursor.moveToNext()) {
+                if ("Yes".equalsIgnoreCase(muteCursor.getString(0))) {
+                    muteAlarm = true;
+                }
+            }
+            muteCursor.close();
+        }
+        if (!muteAlarm) {
+            playAlarmTone(path);
+        }
     }
 
     private void playAlarmTone(String path) {
